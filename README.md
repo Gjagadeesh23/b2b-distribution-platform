@@ -6,6 +6,22 @@ Next release step: [Staging deployment guide](docs/staging-deployment.md).
 
 React/Vite frontend and Express/PostgreSQL backend for shopkeepers, dealers, and delivery helpers.
 
+## App screenshots
+
+The catalog and dashboard show sample data.
+
+### Shopkeeper catalog
+
+![Shopkeeper catalog with product photos, stock filters, sorting, and prices](docs/screenshots/shopkeeper-catalog.webp)
+
+### Distributor dashboard
+
+![Distributor dashboard with order metrics, sales charts, and navigation](docs/screenshots/distributor-dashboard.webp)
+
+### Sign-in page
+
+![SupplyLane sign-in page with email or phone and Google sign-in options](docs/screenshots/sign-in.webp)
+
 ## Local setup
 
 1. Install dependencies with `npm ci` in both `backend` and `frontend`.
