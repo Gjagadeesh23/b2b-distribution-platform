@@ -1,0 +1,36 @@
+.store-app .order-details-page {padding-top:28px;padding-bottom:30px;}
+.store-app .order-details-page .order-details-top {margin-bottom:18px;}
+.store-app .order-details-page .order-hero-card {padding:22px 24px;margin-bottom:20px;}
+.store-app .order-details-page .order-hero-card h1 {font-size:25px;margin:10px 0;overflow-wrap:anywhere;}
+.store-app .order-details-page .order-hero-card p {color:#667899;font-size:12px;}
+.store-app .order-details-page .order-label {font-size:10px;}
+.store-app .order-details-page .order-details-card {padding:22px;margin-bottom:20px;}
+.store-app .order-details-page .section-header {margin-bottom:18px;}
+.store-app .order-details-page .section-header h2 {font-size:19px;margin:0 0 6px;}
+.store-app .order-details-page .section-header p {font-size:12px;margin:0;color:#71819b;}
+.store-app .order-details-page .order-summary-grid {grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+.store-app .order-details-page .order-summary-grid>div {padding:14px;}
+.store-app .order-details-page .order-summary-grid span {font-size:11px;}
+.store-app .order-details-page .order-summary-grid strong {font-size:13px;}
+.store-app .order-details-page .order-progress {margin:22px 0;}
+.store-app .order-details-page .progress-circle {width:38px;height:38px;font-size:17px;}
+.store-app .order-details-page .progress-step span {font-size:11px;}
+.store-app .order-details-page .delivery-info {padding:14px;gap:25px;}
+.store-app .order-details-page .delivery-info span {font-size:10px;}
+.store-app .order-details-page .delivery-info strong {font-size:13px;}
+.store-app .order-details-page .order-item-card {padding:16px;gap:15px;}
+.store-app .order-details-page .order-item-card>.product-photo {width:65px;height:76px;flex-shrink:0;}
+.store-app .order-details-page .product-photo-caption {font-size:5px;}
+.store-app .order-details-page .order-item-info h3 {font-size:15px;}
+.store-app .order-details-page .order-item-info p,.store-app .order-details-page .order-item-info span {font-size:11px;}
+.store-app .order-details-page .payment-summary {width:100%;max-width:480px;margin:0 0 0 auto;}
+.store-app .order-details-page .payment-summary>div {padding:12px 0;font-size:13px;}
+.store-app .order-details-page .payment-summary .payment-total {padding:15px;font-size:16px;}
+.store-app .order-details-page .order-details-actions {margin:22px 0;}
+@media(max-width:700px){.store-app .order-details-page .order-summary-grid{grid-template-columns:1fr 1fr;}.store-app .order-details-page .order-hero-card h1{font-size:20px;}.store-app .order-details-page .order-details-card{padding:16px;}.store-app .order-details-page .order-item-card{flex-wrap:wrap;}.store-app .order-details-page .payment-summary{max-width:none;}}
+.credit-decision-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.credit-decision-actions button,.credit-order-info button { padding: 10px 16px; cursor: pointer; }
+.credit-order-info { padding: 20px; margin-bottom: 20px; }
+.credit-order-info h3 { margin: 0 0 10px; }
+.credit-order-info p { font-size: 13px; color: var(--text-muted); }
+.credit-order-info button { margin-right: 10px; margin-top: 8px; }

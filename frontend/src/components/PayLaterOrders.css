@@ -1,0 +1,12 @@
+﻿.pay-later-orders { padding: 22px; margin: 22px 0; }
+.pay-later-orders > header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.pay-later-orders h2 { font-size: 20px; margin: 0 0 8px; }
+.pay-later-orders p { font-size: 13px; color: var(--text-muted); }
+.pay-later-orders button { padding: 10px 16px; cursor: pointer; }
+.pay-later-orders p > strong { color: var(--text-strong); margin-left: 10px; }
+.pay-later-scroll { overflow-x: auto; }
+.pay-later-scroll table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 13px; }
+.pay-later-scroll th,.pay-later-scroll td { padding: 12px; border-bottom: 1px solid var(--border); text-align: left; }
+.pay-later-scroll th { color: var(--text-muted); font-size: 12px; }
+.pay-later-scroll a { color: var(--brand-primary); }
+@media (max-width: 600px) { .pay-later-orders { padding: 16px; } .pay-later-orders > header { flex-wrap: wrap; } }

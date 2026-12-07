@@ -1,0 +1,24 @@
+﻿.receipt-panel { padding: 22px; margin: 24px 0; }
+.receipt-panel > header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.receipt-panel h2 { font-size: 20px; margin: 0 0 8px; }
+.receipt-panel p { font-size: 13px; color: var(--text-muted); }
+.receipt-panel button { padding: 10px 16px; cursor: pointer; }
+.receipt-panel fieldset { border: 0; margin: 16px 0; padding: 0; display: grid; gap: 14px; }
+.receipt-panel label { display: grid; gap: 7px; font-size: 13px; }
+.receipt-panel input:not([type=checkbox]),.receipt-panel select,.receipt-panel textarea { box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; max-width: 100%; }
+.receipt-panel .receipt-check { display: flex; align-items: center; gap: 10px; }
+.receipt-panel .receipt-check input { flex: 0 0 auto; }
+.receipt-panel form { display: grid; gap: 12px; }
+.receipt-panel button { justify-self: start; }
+.receipt-table-scroll { overflow-x: auto; }
+.receipt-table-scroll table { border-collapse: collapse; width: 100%; min-width: 520px; font-size: 13px; }
+.receipt-table-scroll th,.receipt-table-scroll td { text-align: left; padding: 12px; border-bottom: 1px solid var(--border); }
+.receipt-table-scroll td small { display: block; margin-top: 5px; color: var(--text-muted); }
+.receipt-table-scroll input { width: 130px; }
+.receipt-panel summary { cursor: pointer; font-size: 13px; font-weight: 650; padding: 14px 0; }
+.receipt-issue-form,.receipt-history { border-top: 1px solid var(--border); margin-top: 18px; }
+.receipt-issues article { border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin: 12px 0; }
+.receipt-history ul { padding-left: 18px; font-size: 12px; color: var(--text-muted); }
+.receipt-history li { margin-bottom: 12px; }
+.receipt-message { padding: 12px; background: #eaf9f2; color: #166534; border-radius: 8px; }
+@media(max-width:600px) { .receipt-panel { padding: 16px; } }

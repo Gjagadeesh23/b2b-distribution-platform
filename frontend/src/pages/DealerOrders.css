@@ -1,0 +1,35 @@
+.store-app .dealer-orders-workspace {padding-top:28px;padding-bottom:32px;}
+.do-heading {display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:24px;}.store-app .do-heading h1 {font-size:32px;margin:0 0 9px;}.do-heading p:not(.commerce-kicker){font-size:13px;color:var(--text-muted);margin:0;}.do-heading>div:last-child,.do-pagination>div{display:flex;gap:10px;}
+.dealer-orders-workspace button {border:1px solid #d2d9f0;background:#fff;color:#5144d9;border-radius:8px;padding:11px 16px;min-height:42px;font-size:12px;font-weight:600;cursor:pointer;}.dealer-orders-workspace button:hover{background:#efedff;}.dealer-orders-workspace button.do-primary,.do-tabs button[aria-pressed="true"]{background:#5143ed;border-color:#5143ed;color:#fff;}.dealer-orders-workspace button:focus-visible{outline:3px solid #e9ac30;outline-offset:3px;}.dealer-orders-workspace button:disabled{opacity:.5;cursor:not-allowed;}
+.do-tabs{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:20px;}.do-panel{padding:22px;background:white;border:1px solid var(--border);border-radius:12px;box-shadow:var(--card-shadow);}.do-search{display:flex;gap:12px;align-items:flex-end;margin-bottom:16px;}.do-search>label{flex:1;}.dealer-orders-workspace label{display:flex;flex-direction:column;gap:7px;font-size:11px;color:#62708d;}.dealer-orders-workspace input,.dealer-orders-workspace select{width:100%;min-height:43px;padding:10px 13px;border:1px solid #d1daf0;border-radius:8px;background:#fff;color:#263958;font:inherit;font-size:12px;}.do-filters{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:14px;align-items:end;margin-bottom:21px;}.do-results{display:flex;justify-content:space-between;gap:14px;border-top:1px solid #e8ecf8;padding:17px 0;font-size:12px;color:#7785a0;}.do-results strong{color:#344869;}
+.do-list{display:grid;gap:14px;}.do-order{border:1px solid #dce3f5;border-radius:10px;padding:18px;}.do-order-top{display:flex;justify-content:space-between;gap:14px;align-items:center;}.store-app .do-order h2{font-size:14px;margin:0 0 5px;overflow-wrap:anywhere;}.do-order small{font-size:10px;color:#8190ab;}.do-status{padding:7px 10px;border-radius:6px;background:#edf1ff;color:#485ab7;font-size:10px;font-weight:650;white-space:nowrap;}.do-status-PLACED{background:#fff2d8;color:#966013;}.do-status-DELIVERED{background:#e5f7ef;color:#157851;}.do-status-CANCELLED{background:#ffedf0;color:#b13750;}.do-status-OUT_FOR_DELIVERY{background:#e3f5ff;color:#16739c;}
+.do-details{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:16px;margin:18px 0;}.do-details dt{font-size:10px;color:#7a88a3;margin-bottom:7px;}.do-details dd{font-size:12px;font-weight:600;margin:0;color:#354668;overflow-wrap:anywhere;}.do-details dd.do-value{color:#137d63;font-size:15px;}.do-payment{display:block;margin-top:5px;font-size:9px;}.do-payment.paid{color:#16805c;}.do-payment.pending{color:#9a6a17;}.do-order footer{display:flex;align-items:center;justify-content:space-between;gap:15px;border-top:1px solid #edf0fa;padding-top:12px;}.do-order footer>span{font-size:10px;color:#7c89a3;}.do-order footer button{min-height:36px;padding:9px 14px;font-size:11px;}.do-pagination{display:flex;justify-content:space-between;align-items:center;margin-top:22px;font-size:12px;color:#71809c;}.do-message{padding:28px;text-align:center;color:#6a7a97;}.store-app .do-message h2{font-size:18px;}
+@media(max-width:800px){.do-heading{align-items:flex-start;flex-direction:column;}.do-filters{grid-template-columns:1fr 1fr;}.do-details{grid-template-columns:1fr 1fr;}.do-order-top{align-items:flex-start;}.do-results{flex-direction:column;gap:5px;}}
+@media(max-width:480px){.do-panel{padding:14px;}.do-order{padding:14px;}.do-order-top,.do-order footer{align-items:flex-start;flex-direction:column;}.do-order footer button{width:100%;}.do-search{gap:7px;}.do-heading>div:last-child{flex-wrap:wrap;}.do-tabs button{font-size:10px;padding:9px 11px;}.do-pagination{gap:10px;flex-wrap:wrap;}}
+
+.store-app .dealer-orders-workspace {
+  box-sizing: border-box;
+  width: calc(100% - 48px);
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.do-credit-filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 18px 22px;
+  margin-bottom: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--brand-soft);
+}
+.do-credit-filter h2 { font-size: 18px; margin: 0 0 6px; }
+.do-credit-filter p { font-size: 12px; color: var(--text-muted); margin: 0; }
+.do-credit-filter label { min-width: 210px; }
+@media (max-width: 560px) {
+  .store-app .dealer-orders-workspace { width: calc(100% - 28px); }
+  .do-credit-filter { padding: 16px; }
+  .do-credit-filter label { width: 100%; }
+}

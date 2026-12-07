@@ -1,0 +1,127 @@
+{
+  "checked_at": "2026-11-13T05:54:00.298Z",
+  "checks": 20,
+  "passed": 20,
+  "results": [
+    {
+      "page": "Login",
+      "role": null,
+      "passed": true,
+      "scope": "Server-rendered initial state and shared shell; interactions not executed"
+    },
+    {
+      "page": "Register",
+      "role": null,
+      "passed": true,
+      "scope": "Server-rendered initial state and shared shell; interactions not executed"
+    },
+    {
+      "page": "Dashboard",
+      "role": "SHOPKEEPER",
+      "passed": true,
+      "scope": "Server-rendered initial state and shared shell; interactions not executed"
+    },
+    {
+      "page": "ShopkeeperDashboard",
+      "role": "SHOPKEEPER",
+      "passed": true,
+      "scope": "Server-rendered initial state and shared shell; interactions not executed"
+    },
+    {
+      "page": "Products",
+      "role": "SHOPKEEPER",
+      "passed": true,
+      "scope": "Server-rendered initial state and shared shell; interactions not executed"
+    },
+    {
+      "page": "Cart",
+      "role": "SHOPKEEPER",
+      "passed": true,
+      "scope": "Server-rendered initial state and shared shell; interactions not executed"
+    },
+    {
+      "page": "Checkout",
+      "role": "SHOPKEEPER",
+      "passed": true,
+      "scope": "Server-rendered initial state and shared shell; interactions not executed"
+    },
+    {
+      "page": "Orders",
+      "role": "SHOPKEEPER",
+      "passed": true,
+      "scope": "Server-rendered initial state and shared shell; interactions not executed"
+    },
+    {
+      "page": "OrderDetails",
+      "role": "SHOPKEEPER",
+      "passed": true,
+      "scope": "Server-rendered initial state and shared shell; interactions not executed"
+    },
+    {
+      "page": "OrderSuccess",
+      "role": "SHOPKEEPER",
+      "passed": true,
+      "scope": "Server-rendered initial state and shared shell; interactions not executed"
+    },
+    {
+      "page": "Payments",
+      "role": "SHOPKEEPER",
+      "passed": true,
+      "scope": "Server-rendered initial state and shared shell; interactions not executed"
+    },
+    {
+      "page": "RestockRequests",
+      "role": "SHOPKEEPER",
+      "passed": true,
+      "scope": "Server-rendered initial state and shared shell; interactions not executed"
+    },
+    {
+      "page": "DealerDashboard",
+      "role": "DEALER",
+      "passed": true,
+      "scope": "Server-rendered initial state and shared shell; interactions not executed"
+    },
+    {
+      "page": "DealerProducts",
+      "role": "DEALER",
+      "passed": true,
+      "scope": "Server-rendered initial state and shared shell; interactions not executed"
+    },
+    {
+      "page": "Inventory",
+      "role": "DEALER",
+      "passed": true,
+      "scope": "Server-rendered initial state and shared shell; interactions not executed"
+    },
+    {
+      "page": "DealerOrders",
+      "role": "DEALER",
+      "passed": true,
+      "scope": "Server-rendered initial state and shared shell; interactions not executed"
+    },
+    {
+      "page": "Deliveries",
+      "role": "DEALER",
+      "passed": true,
+      "scope": "Server-rendered initial state and shared shell; interactions not executed"
+    },
+    {
+      "page": "DistributorRestockRequests",
+      "role": "DEALER",
+      "passed": true,
+      "scope": "Server-rendered initial state and shared shell; interactions not executed"
+    },
+    {
+      "page": "DeliveryHelperDashboard",
+      "role": "DELIVERY_HELPER",
+      "passed": true,
+      "scope": "Server-rendered initial state and shared shell; interactions not executed"
+    },
+    {
+      "page": "AdminDashboard",
+      "role": "ADMIN",
+      "passed": true,
+      "scope": "Server-rendered initial state and shared shell; interactions not executed"
+    }
+  ]
+}

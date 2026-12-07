@@ -1,0 +1,129 @@
+﻿.store-app .dealer-products-page { padding-top:28px; }
+.store-app .dealer-products-page .products-header { display:flex; align-items:center; justify-content:space-between; gap:24px; margin-bottom:24px; padding:0; background:none; border:0; box-shadow:none; }
+.store-app .dealer-products-page .products-header h1 { margin:0 0 8px; font-size:clamp(25px,2.5vw,32px); font-weight:700; letter-spacing:-.8px; }
+.store-app .dealer-products-page .products-header p:not(.commerce-kicker) { margin:0; font-size:13px; color:var(--text-muted); }
+.store-app .dealer-products-page .product-header-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.store-app .dealer-products-page .product-header-actions button { min-height:42px; padding:10px 16px; font-size:12px; cursor:pointer; }
+.store-app .dealer-products-page .products-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin:0 0 24px; padding:0; }
+.store-app .dealer-products-page .summary-card { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:8px; padding:18px 20px; min-height:100px; border:1px solid var(--border); border-top:3px solid #6366f1; border-radius:11px; background:#fff; transform:none; }
+.store-app .dealer-products-page .summary-card::before,.store-app .dealer-products-page .summary-card::after { display:none; }
+.store-app .dealer-products-page .summary-card:nth-child(2) { border-top-color:#10b981; }
+.store-app .dealer-products-page .summary-card:nth-child(3) { border-top-color:#94a3b8; }
+.store-app .dealer-products-page .summary-card>span { font-size:11px; color:var(--text-muted); }
+.store-app .dealer-products-page .summary-card h2 { font-size:27px; line-height:1.1; margin:0; color:var(--text-strong); }
+.store-app .dealer-products-page .product-section { background:none; border:0; border-radius:0; padding:0; margin:0 0 28px; box-shadow:none; }
+.store-app .dealer-products-page .product-section>h2 { font-size:18px; font-weight:650; margin:0 0 16px; }
+.store-app .dealer-products-page .inactive-section-description { font-size:12px; color:var(--text-muted); margin:-5px 0 18px; }
+.store-app .dealer-products-page .products-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; align-items:stretch; }
+.store-app .dealer-products-page .product-card { padding:20px; display:flex; flex-direction:column; border:1px solid var(--border); border-radius:12px; background:#fff; box-shadow:var(--card-shadow); transform:none; min-width:0; opacity:1; }
+.store-app .dealer-products-page .product-card::before,.store-app .dealer-products-page .product-card::after { display:none; }
+.store-app .dealer-products-page .product-card:hover { border-color:#bac5f2; box-shadow:0 5px 20px #4f46e510; transform:none; }
+.store-app .dealer-products-page .product-card-top { display:flex; align-items:center; justify-content:space-between; margin:0 0 16px; gap:12px; }
+.store-app .dealer-products-page .product-icon { display:grid; place-items:center; width:42px; height:42px; min-width:42px; border-radius:11px; background:#f0f1ff; font-size:23px; margin:0; }
+.store-app .dealer-products-page .product-status { border-radius:5px; font-size:9px; font-weight:700; padding:6px 9px; letter-spacing:.4px; box-shadow:none; }
+.store-app .dealer-products-page .product-status.status-active { background:#e7f7ee; color:#197849; }
+.store-app .dealer-products-page .product-status.status-inactive { background:#edf0f5; color:#68758a; }
+.store-app .dealer-products-page .product-card h3 { font-size:18px; line-height:1.4; font-weight:650; color:var(--text-strong); margin:0 0 5px; }
+.store-app .dealer-products-page .product-brand { font-size:12px; color:#697995; margin:0 0 12px; }
+.store-app .dealer-products-page .product-description { font-size:12px; line-height:1.65; color:#7b88a1; margin:0 0 16px; min-height:40px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.store-app .dealer-products-page .product-details { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0; padding:7px 0; font-size:11px; }
+.store-app .dealer-products-page .product-details>span { color:#7b88a1; }
+.store-app .dealer-products-page .product-details strong { font-size:11px; font-weight:600; color:#334569; }
+.store-app .dealer-products-page .product-price { font-size:24px; font-weight:750; line-height:1.3; color:var(--brand-primary); border-top:1px solid var(--border); margin:12px 0 16px; padding:14px 0 0; }
+.store-app .dealer-products-page .product-price>span { font-size:11px; font-weight:400; color:#7b88a1; }
+.store-app .dealer-products-page .product-actions { display:flex; flex-direction:row; gap:10px; margin-top:auto; padding:0; }
+.store-app .dealer-products-page .product-actions>button,.store-app .dealer-products-page .price-editor>button { min-height:40px; padding:9px 12px; border-radius:7px; font-size:12px; font-weight:600; cursor:pointer; box-shadow:none; flex:1; width:auto; margin:0; background:#fff; border:1px solid #d3daf1; color:var(--brand-primary); }
+.store-app .dealer-products-page .product-actions>.dealer-price-edit,.store-app .dealer-products-page .price-editor>.dealer-price-save { background:var(--brand-primary); border-color:var(--brand-primary); color:#fff; }
+.store-app .dealer-products-page .product-actions>.dealer-product-deactivate { background:#fff; color:#b74252; border-color:#f0cbd2; }
+.store-app .dealer-products-page .product-actions>.dealer-product-deactivate:hover { background:#fff0f2; }
+.store-app .dealer-products-page .product-actions>.reactivate-button { background:#eef0ff; color:var(--brand-primary); border-color:#d4d8fc; }
+.store-app .dealer-products-page .product-actions>button:hover:not(:disabled) { filter:brightness(.97); }
+.store-app .dealer-products-page .price-editor { display:grid; grid-template-columns:1fr 1fr; gap:9px; width:100%; padding:0; background:none; border:0; }
+.store-app .dealer-products-page .price-editor>label,.store-app .dealer-products-page .price-editor>input { grid-column:1 / -1; }
+.store-app .dealer-products-page .price-editor>label { font-size:11px; color:#64748b; margin:0; }
+.store-app .dealer-products-page .price-editor>input { width:100%; min-height:40px; padding:10px 12px; border:1px solid #cdd5ed; }
+.store-app .dealer-products-page .add-product-form-section { padding:22px; border:1px solid var(--border); border-radius:12px; background:#fff; margin:0 0 24px; box-shadow:var(--card-shadow); }
+.store-app .dealer-products-page .add-product-form-section>h2 { font-size:18px; margin:0 0 18px; }
+.store-app .dealer-products-page .add-product-form-section form { display:grid; grid-template-columns:1.5fr 1fr 1fr; gap:16px; align-items:end; }
+.store-app .dealer-products-page .add-product-form-section .form-group { margin:0; }
+.store-app .dealer-products-page .add-product-form-section label { display:block; font-size:11px; margin:0 0 8px; color:#596c8e; }
+.store-app .dealer-products-page .add-product-form-section :is(input,select) { width:100%; min-height:42px; padding:10px 12px; border:1px solid #d3daf1; }
+.store-app .dealer-products-page .add-product-form-section button[type=submit] { grid-column:1 / -1; justify-self:start; padding:10px 22px; }
+.store-app .dealer-products-page .products-state { padding:28px; background:#fff; border:1px dashed #d5dcf2; border-radius:10px; font-size:13px; color:#64748b; }
+@media(max-width:1000px) { .store-app .dealer-products-page .products-header { align-items:flex-start; }.store-app .dealer-products-page .product-header-actions { justify-content:flex-end; }.store-app .dealer-products-page .products-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:650px) { .store-app .dealer-products-page .products-header { flex-direction:column; gap:18px; }.store-app .dealer-products-page .product-header-actions { justify-content:flex-start; gap:8px; }.store-app .dealer-products-page .product-header-actions button { padding:9px 12px; font-size:11px; }.store-app .dealer-products-page .products-summary { gap:9px; }.store-app .dealer-products-page .summary-card { min-height:90px; padding:13px 11px; }.store-app .dealer-products-page .summary-card>span { font-size:10px; }.store-app .dealer-products-page .summary-card h2 { font-size:24px; }.store-app .dealer-products-page .products-grid { grid-template-columns:1fr; gap:14px; }.store-app .dealer-products-page .product-card { padding:18px; }.store-app .dealer-products-page .add-product-form-section form { grid-template-columns:1fr; }.store-app .dealer-products-page .add-product-form-section { padding:18px; } }
+.store-app .dealer-products-page .dealer-add-mode { display:flex; gap:8px; margin:0 0 12px; flex-wrap:wrap; }
+.store-app .dealer-products-page .dealer-add-mode button { border:1px solid #d6ddf4; border-radius:7px; padding:10px 16px; min-height:40px; font-size:12px; font-weight:600; color:#617091; background:#fff; cursor:pointer; }
+.store-app .dealer-products-page .dealer-add-mode button.selected { background:#eef0ff; border-color:#8b8af5; color:var(--brand-primary); box-shadow:inset 0 0 0 1px #8b8af5; }
+.store-app .dealer-products-page .dealer-add-help { font-size:12px; line-height:1.7; color:#64748b; margin:0 0 20px; }
+.store-app .dealer-products-page .dealer-new-product-form .dealer-product-description { grid-column:1 / -1; }
+.store-app .dealer-products-page .dealer-new-product-form textarea { width:100%; padding:11px 12px; border:1px solid #d3daf1; border-radius:8px; resize:vertical; font:inherit; font-size:13px; }
+.store-app .dealer-products-page .dealer-new-product-form .dealer-product-description { order:1; }
+.store-app .dealer-products-page .dealer-new-product-form button[type=submit] { order:2; }
+.store-app .dealer-products-page .product-card-top { position:relative; display:block; margin-bottom:0; }
+.store-app .dealer-products-page .product-card-top>.product-photo { height:160px; margin-bottom:8px; }
+.store-app .dealer-products-page .product-card-top>.product-status { position:absolute; top:9px; right:9px; box-shadow:0 1px 8px #1725541a; }
+.store-app .dealer-products-page .dealer-photo-actions { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:15px; min-height:34px; }
+.store-app .dealer-products-page .dealer-photo-actions>.product-upload-button { padding:6px 9px; min-height:30px; font-size:10px; }
+.store-app .dealer-products-page .dealer-photo-actions>button { padding:6px; background:none; border:0; color:#7c88a1; font-size:9px; cursor:pointer; }
+.store-app .dealer-products-page .dealer-photo-form-row { grid-column:1 / -1; order:1; }
+.store-app .dealer-products-page .dealer-photo-form-row .product-photo-picker label { display:inline-flex; margin:0; }
+.store-app .dealer-products-page .dealer-photo-form-row .product-photo-picker input[type=file] { min-height:0; padding:0; }
+.store-app .dealer-products-page .add-product-form-section button[type=submit] { order:2; }
+
+.product-sales-open {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.product-sales-open:hover { color: var(--brand-primary); text-decoration: underline; }
+.product-card:has(.product-sales-open) { cursor: pointer; }
+.product-sales-dialog {
+  width: min(1100px, calc(100vw - 32px));
+  max-height: calc(100dvh - 40px);
+  box-sizing: border-box;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface-subtle);
+  color: var(--text-strong);
+  overflow-y: auto;
+}
+.product-sales-dialog::backdrop { background: #17255480; }
+.product-sales-dialog-actions { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+.product-sales-dialog-actions button { padding: 10px 16px; cursor: pointer; }
+.product-sales-dialog .product-sales { margin-bottom: 0; }
+@media (max-width: 600px) { .product-sales-dialog { padding: 10px; } }
+
+.product-sales-dialog-actions {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.product-sales-dialog-actions .product-sales-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--text-strong);
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 2px 8px #17255415;
+}
+.product-sales-dialog-actions .product-sales-close:hover {
+  background: var(--brand-soft);
+  color: var(--brand-primary);
+}

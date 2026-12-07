@@ -1,0 +1,15 @@
+﻿const express = require("express");
+const authenticate = require("../middleware/authMiddleware");
+const authorizeRoles = require("../middleware/roleMiddleware");
+const controller = require("../controllers/restockController");
+const router = express.Router();
+router.use(authenticate);
+router.use(authorizeRoles("SHOPKEEPER", "DEALER"));
+router.get("/", controller.getAllRestockRequests);
+router.post("/", authorizeRoles("SHOPKEEPER"), controller.createRestockRequest);
+router.get("/:requestId", controller.getRestockRequest);
+router.patch("/:requestId/approve", authorizeRoles("DEALER"), controller.approveRestockRequest);
+router.patch("/:requestId/reject", authorizeRoles("DEALER"), controller.rejectRestockRequest);
+router.patch("/:requestId/complete", authorizeRoles("DEALER"), controller.completeRestockRequest);
+router.patch("/:requestId/cancel", authorizeRoles("SHOPKEEPER"), controller.cancelRestockRequest);
+module.exports = router;

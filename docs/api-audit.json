@@ -1,0 +1,213 @@
+{
+  "checked_at": "2026-11-12T11:28:20.802Z",
+  "checks": 34,
+  "passed": 34,
+  "failed": 0,
+  "unverified": 0,
+  "results": [
+    {
+      "role": "SHOPKEEPER",
+      "endpoint": "/auth/me",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "role": "SHOPKEEPER",
+      "endpoint": "/dealer-products/my-shopkeeper-products",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "role": "SHOPKEEPER",
+      "endpoint": "/cart/me",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "role": "SHOPKEEPER",
+      "endpoint": "/restock",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "role": "SHOPKEEPER",
+      "endpoint": "/payments/my-accounts",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "role": "SHOPKEEPER",
+      "endpoint": "/payments/orders/history",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "role": "SHOPKEEPER",
+      "endpoint": "/dashboard/stats",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "role": "SHOPKEEPER",
+      "endpoint": "/orders/shop/:id",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "role": "SHOPKEEPER",
+      "endpoint": "/orders/shop/:id?search=nonexistent-audit&status=DELIVERED",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "role": "SHOPKEEPER",
+      "endpoint": "/orders/:id",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "role": "SHOPKEEPER",
+      "endpoint": "/invoices/order/:id",
+      "status": 404,
+      "passed": true
+    },
+    {
+      "role": "SHOPKEEPER",
+      "endpoint": "/payments/my-accounts",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "role": "SHOPKEEPER",
+      "endpoint": "/payments/account/:id",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "role": "SHOPKEEPER",
+      "endpoint": "/payments/account/:id/ledger",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "role": "SHOPKEEPER",
+      "endpoint": "/payments/account/:id/notifications",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "role": "SHOPKEEPER",
+      "endpoint": "/payments/account/:id/metrics",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "role": "DEALER",
+      "endpoint": "/auth/me",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "role": "DEALER",
+      "endpoint": "/dealer-products/me",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "role": "DEALER",
+      "endpoint": "/products",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "role": "DEALER",
+      "endpoint": "/inventory/me",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "role": "DEALER",
+      "endpoint": "/orders/dealer",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "role": "DEALER",
+      "endpoint": "/orders/dealer/summary",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "role": "DEALER",
+      "endpoint": "/deliveries/dealer/helpers",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "role": "DEALER",
+      "endpoint": "/restock",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "role": "DELIVERY_HELPER",
+      "endpoint": "/auth/me",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "role": "DELIVERY_HELPER",
+      "endpoint": "/deliveries/my",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "role": "ADMIN",
+      "endpoint": "/auth/me",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "role": "ADMIN",
+      "endpoint": "/admin/pending-dealers",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "role": "ANONYMOUS",
+      "endpoint": "/orders/dealer",
+      "status": 401,
+      "passed": true
+    },
+    {
+      "role": "ANONYMOUS",
+      "endpoint": "/cart/me",
+      "status": 401,
+      "passed": true
+    },
+    {
+      "role": "ANONYMOUS",
+      "endpoint": "/payments/my-accounts",
+      "status": 401,
+      "passed": true
+    },
+    {
+      "role": "ANONYMOUS",
+      "endpoint": "/restock",
+      "status": 401,
+      "passed": true
+    },
+    {
+      "role": "ANONYMOUS",
+      "endpoint": "/deliveries/my",
+      "status": 401,
+      "passed": true
+    },
+    {
+      "role": "ANONYMOUS",
+      "endpoint": "/admin/pending-dealers",
+      "status": 401,
+      "passed": true
+    }
+  ]
+}
