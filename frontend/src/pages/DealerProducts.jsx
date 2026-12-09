@@ -2,10 +2,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 import "./DealerProducts.css";
-import ProductPhoto, { ProductPhotoPicker } from "../components/ProductPhoto";
+import ProductPhoto from "../components/ProductPhoto";
+import ProductPhotoSuggestions from "../components/ProductPhotoSuggestions";
 import ProductNameInput from "../components/ProductNameInput";
 import ProductSales from "../components/ProductSales";
-import { prepareProductPhoto } from "../utils/productPhotos";
+import { prepareProductPhoto, suggestProductPhotos } from "../utils/productPhotos";
+import { findProductNameSuggestions } from "../utils/productNameSuggestions";
 
 function DealerProducts() {
   const navigate = useNavigate();
@@ -30,11 +32,12 @@ function DealerProducts() {
   const [availableProducts, setAvailableProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [catalogLoading, setCatalogLoading] = useState(false);
-  const [addMode, setAddMode] = useState("existing");
+  const [addMode, setAddMode] = useState("new");
   const emptyProduct = { name: "", brand: "", category_name: "", unit: "PIECE", pack_size: "1", gst_rate: "0", description: "", initial_stock: "0" };
   const [newProduct, setNewProduct] = useState(emptyProduct);
   const [productPhoto, setProductPhoto] = useState("");
-  const [photoProcessing, setPhotoProcessing] = useState(false);
+  const [uploadedPhoto, setUploadedPhoto] = useState("");
+  const [preparingPhoto, setPreparingPhoto] = useState(false);
   const [imageSaving, setImageSaving] = useState(null);
   const saveProductPhoto = async (product, file, reset = false) => {
     const id = product.dealer_product_id ?? product.id;
@@ -47,17 +50,53 @@ function DealerProducts() {
     } catch (err) { setActionError(err.response?.data?.message || err.message || "Unable to save the photo."); }
     finally { setImageSaving(null); }
   };
-  const changeProduct = event => setNewProduct(previous => ({ ...previous, [event.target.name]: event.target.value }));
+  function changeProduct(event) {
+    const { name, value } = event.target;
+    if (name === "name") setProductPhoto("");
+    setNewProduct(previous => ({ ...previous, [name]: value }));
+  }
 
   // Add Product form
   const [showAddForm, setShowAddForm] = useState(false);
   const [selectedProductId, setSelectedProductId] = useState("");
+  const photoProduct = addMode === "new" ? newProduct : availableProducts.find(product => product.id === selectedProductId);
+  const directPhotos = suggestProductPhotos(photoProduct);
+  const nameMatches = addMode === "new" && newProduct.name.trim().length >= 2 && !directPhotos.length
+    ? findProductNameSuggestions(newProduct.name, availableProducts, products)
+    : [];
+  const photoSuggestions = directPhotos.length ? directPhotos : [...new Map(
+    nameMatches.flatMap(suggestProductPhotos).map(photo => [photo.src, photo])
+  ).values()];
+  const photoChoice = photoSuggestions.find(photo => photo.src === productPhoto);
+  const selectedPhoto = photoChoice?.src || directPhotos[0]?.src || null;
   const [newSellingPrice, setNewSellingPrice] = useState("");
   const [newSku, setNewSku] = useState("");
 
   // Form submission state
   const [addingProduct, setAddingProduct] = useState(false);
   const [addProductError, setAddProductError] = useState("");
+
+  function selectProductName(item) {
+    setAddProductError("");
+    setProductPhoto("");
+    if (item.source === "catalog") {
+      if (item.alreadyListed) {
+        setAddProductError(`${item.name} is already active in your catalog.`);
+        return;
+      }
+      setSelectedProductId(item.id);
+      setAddMode("existing");
+      return;
+    }
+    setNewProduct(previous => ({
+      ...previous,
+      name: item.name,
+      ...(item.source === "suggestion" && {
+        category_name: item.category_name,
+        unit: item.unit,
+      }),
+    }));
+  }
 
   // Fetch all products assigned to the authenticated dealer
   const fetchProducts = useCallback(async () => {
@@ -272,12 +311,12 @@ function DealerProducts() {
   // Add a product to the dealer's catalogue
   const handleAddProduct = async (event) => {
     event.preventDefault();
+    if (preparingPhoto || addingProduct) return;
 
     setAddProductError("");
     setActionError("");
     setSuccessMessage("");
 
-    if (photoProcessing) return;
     if (addMode === "existing" && !selectedProductId) {
       setAddProductError("Please select a product.");
       return;
@@ -298,7 +337,7 @@ function DealerProducts() {
       const response = await api.post(addMode === "new" ? "/dealer-products/new-product" : "/dealer-products", {
         ...(addMode === "new" ? { ...newProduct, pack_size: Number(newProduct.pack_size), gst_rate: Number(newProduct.gst_rate), initial_stock: Number(newProduct.initial_stock) } : { product_id: selectedProductId }),
         selling_price: price,
-        image_url: productPhoto || null,
+        image_url: uploadedPhoto || photoChoice?.src || null,
         sku: newSku.trim() || null,
       });
 
@@ -309,6 +348,7 @@ function DealerProducts() {
 
       setNewProduct(emptyProduct);
       setProductPhoto("");
+      setUploadedPhoto("");
       setSelectedProductId("");
       setNewSellingPrice("");
       setNewSku("");
@@ -513,7 +553,7 @@ function DealerProducts() {
             className="commerce-primary"
             aria-expanded={showAddForm}
             aria-controls="dealer-add-product-form"
-            disabled={addingProduct}
+            disabled={addingProduct || preparingPhoto}
             onClick={() => {
               const shouldOpen = !showAddForm;
 
@@ -578,7 +618,10 @@ function DealerProducts() {
             </div>
 
 </> : <>
-              <div className="form-group"><ProductNameInput value={newProduct.name} onChange={changeProduct} disabled={addingProduct} products={availableProducts} dealerProducts={products} onSelect={item => { setAddProductError(""); setProductPhoto(""); if(item.source === "catalog") { setAddMode("existing"); setSelectedProductId(item.id); } else { setNewProduct(previous => ({ ...previous, name:item.name,category_name:item.category_name,unit:item.unit })); } }}/></div>
+              <div className="form-group">
+                <ProductNameInput value={newProduct.name} onChange={changeProduct} disabled={addingProduct}
+                  products={availableProducts} dealerProducts={products} onSelect={selectProductName} />
+              </div>
               <div className="form-group"><label htmlFor="new-product-brand">Brand (optional)</label><input id="new-product-brand" name="brand" value={newProduct.brand} onChange={changeProduct} maxLength={255} placeholder="e.g. Your brand" disabled={addingProduct}/></div>
               <div className="form-group"><label htmlFor="new-product-category">Category *</label><input id="new-product-category" name="category_name" list="dealer-category-suggestions" value={newProduct.category_name} onChange={changeProduct} required maxLength={150} placeholder="Choose or type a category" disabled={addingProduct}/><datalist id="dealer-category-suggestions">{categories.map(category => <option key={category.id} value={category.name}/>)}</datalist></div>
               <div className="form-group"><label htmlFor="new-product-unit">Selling unit / packaging *</label><select id="new-product-unit" name="unit" value={newProduct.unit} onChange={changeProduct} disabled={addingProduct}>{["PIECE","PACKET","BOX","BAG","TIN","BOTTLE","KG","LITRE"].map(unit => <option key={unit}>{unit}</option>)}</select></div>
@@ -620,11 +663,18 @@ function DealerProducts() {
               />
             </div>
 
-            <div className="dealer-photo-form-row"><ProductPhotoPicker product={addMode === "new" ? newProduct : availableProducts.find(product => product.id === selectedProductId)} value={productPhoto} onChange={setProductPhoto} disabled={addingProduct} onBusy={setPhotoProcessing}/></div>
+            <div className="dealer-photo-form-row">
+              <ProductPhotoSuggestions hasName={Boolean(photoProduct?.name?.trim() || photoProduct?.product_name?.trim())}
+                suggestions={photoSuggestions} selected={selectedPhoto} onSelect={photo => {
+                  setProductPhoto(photo);
+                  setUploadedPhoto("");
+                }} uploadedPhoto={uploadedPhoto} onUpload={setUploadedPhoto} onBusy={setPreparingPhoto}
+                busy={preparingPhoto} disabled={addingProduct} />
+            </div>
             <button
               type="submit"
               className="commerce-primary"
-              disabled={addingProduct || photoProcessing}
+              disabled={addingProduct || preparingPhoto}
             >
               {addingProduct
                 ? "Adding Product..."

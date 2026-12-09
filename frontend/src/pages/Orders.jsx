@@ -3,9 +3,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import OrderProgress from "../components/OrderProgress";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import api from "../services/api";
+import useDemoPayments from "../services/useDemoPayments";
 import { useAuth } from "../context/authState";
 
 function Orders() {
+  const demoPayments = useDemoPayments();
   const navigate = useNavigate();
   const [urlParams] = useSearchParams();
   const requestedStatus = urlParams.get("status") || "";
@@ -393,7 +395,7 @@ function Orders() {
         <label><span className="sr-only">Order status</span><select value={statusFilter} onChange={event => setStatusFilter(event.target.value)}><option value="">All statuses</option>{["PLACED","CONFIRMED","DELIVERY_ASSIGNED","OUT_FOR_DELIVERY","DELIVERY_ATTEMPTED","DELIVERED","CANCELLED"].map(value => <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}</select></label>
         <button onClick={handleRefresh} disabled={refreshing}>{refreshing ? "Refreshing..." : "Refresh"}</button>
       </div>
-      <p className="commerce-footnote">Demo payments simulate UPI payments. No money is transferred.</p>
+      <p className="commerce-footnote">{demoPayments ? "Demo payments simulate UPI payments. No money is transferred." : "For external UPI payments, your distributor confirms receipt after the transfer settles."}</p>
 
       {/* MESSAGES */}
 
@@ -506,7 +508,7 @@ function Orders() {
               const isPaid = paymentStatus === "PAID";
 
               const canPay =
-                paymentMethod === "UPI" &&
+                demoPayments && paymentMethod === "UPI" &&
                 !isPaid &&
                 status.toUpperCase() !== "CANCELLED";
 

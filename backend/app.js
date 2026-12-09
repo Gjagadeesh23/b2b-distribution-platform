@@ -35,11 +35,29 @@ app.use(express.urlencoded({ extended: true, limit: "100kb" }));
 app.get("/health/live", (req, res) => res.json({ status: "ok" }));
 app.get("/health/ready", async (req, res) => {
     try {
-        await require("./src/config/db").query("SELECT 1");
-        res.json({ status: "ready" });
+        const { rows } = await require("./src/config/db").query(`
+            SELECT
+                to_regclass('public.users') IS NOT NULL
+                AND to_regclass('public.orders') IS NOT NULL
+                AND to_regclass('public.inventory_receipts') IS NOT NULL
+                AND to_regclass('public.delivery_dispatches') IS NOT NULL
+                AND to_regclass('public.delivery_receipts') IS NOT NULL
+                AND to_regclass('public.user_notifications') IS NOT NULL
+                AND EXISTS (
+                    SELECT 1 FROM information_schema.columns
+                    WHERE table_schema = 'public' AND table_name = 'dealer_products' AND column_name = 'image_url'
+                )
+                AND EXISTS (
+                    SELECT 1 FROM information_schema.columns
+                    WHERE table_schema = 'public' AND table_name = 'payment_notification_responses'
+                      AND column_name = 'requires_payment_confirmation'
+                ) AS ready
+        `);
+        if (rows[0]?.ready) return res.json({ status: "ready" });
     } catch {
-        res.status(503).json({ status: "unavailable" });
+        // Database connection errors produce the same public response.
     }
+    return res.status(503).json({ status: "unavailable" });
 });
 
 // Routes

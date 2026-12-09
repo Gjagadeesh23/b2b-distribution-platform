@@ -47,9 +47,15 @@ export default function Notifications() {
     const timer = setInterval(load, 30000);
     window.addEventListener("focus", load);
     window.addEventListener("supplylane:delivery-updated", load);
-    return () => { clearInterval(timer); window.removeEventListener("focus", load); window.removeEventListener("supplylane:delivery-updated", load); };
+    window.addEventListener("supplylane:payment-reminder-updated", load);
+    return () => { clearInterval(timer); window.removeEventListener("focus", load); window.removeEventListener("supplylane:delivery-updated", load); window.removeEventListener("supplylane:payment-reminder-updated", load); };
   }, [load]);
   async function open(item) {
+    if (item.credit_account_id) {
+      menu.current.open = false;
+      navigate(`/payments?account=${item.credit_account_id}&reminder=${item.id}#payment-reminders`);
+      return;
+    }
     try { await api.patch(`/notifications/${item.id}/read`); await load(); }
     catch { setError("Unable to mark notification read."); }
     menu.current.open = false;

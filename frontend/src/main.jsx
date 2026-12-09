@@ -6,15 +6,18 @@ import "./index.css";
 import App from "./App.jsx";
 import "./theme.css";
 import { AuthProvider } from "./context/AuthContext";
+import { isGuestPath } from "./guest/guestRoles";
+
+const guest = isGuestPath(window.location.pathname);
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <GoogleOAuthProvider
+    {guest ? <App guest /> : <GoogleOAuthProvider
       clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}
     >
       <AuthProvider>
         <App />
       </AuthProvider>
-    </GoogleOAuthProvider>
+    </GoogleOAuthProvider>}
   </StrictMode>
 );

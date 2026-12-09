@@ -1,0 +1,39 @@
+.guest-account-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-inline-start: auto;
+}
+
+.guest-market {
+  min-height: calc(100vh - 96px);
+}
+
+.guest-market-content {
+  width: min(100% - 2rem, 1180px);
+  margin-inline: auto;
+  padding-block-start: clamp(1.75rem, 5vw, 3.5rem);
+}
+
+.guest-catalog-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-block-end: 1.75rem;
+}
+
+.guest-catalog-heading h1 {
+  margin: 0.25rem 0 0.5rem;
+  font-size: clamp(1.8rem, 5vw, 3rem);
+  line-height: 1.12;
+}
+
+.guest-catalog-heading .market-search {
+  max-width: 22rem;
+}
+
+.guest-catalog .market-product-meta {
+  margin: 0;
+}

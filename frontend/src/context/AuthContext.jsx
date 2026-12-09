@@ -1,115 +1,71 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import api from "../services/api";
-
+import { readSessionToken, restoreSessionToken, writeSessionToken } from "../services/sessionToken";
 import { AuthContext } from "./authState";
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(
-    localStorage.getItem("token")
-  );
+  const [token, setToken] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // GET CURRENT USER
-  const fetchCurrentUser = async () => {
-    try {
-      const response = await api.get("/auth/me");
-
-  
-      setUser(response.data.user);
-    } catch (error) {
-      console.error(
-        "Authentication check failed:",
-        error.response?.data || error.message
-      );
-
-      localStorage.removeItem("token");
+  useEffect(() => {
+    function clearSession() {
       setToken(null);
       setUser(null);
-    } finally {
       setLoading(false);
     }
-  };
 
-  // LOGIN
-  const login = async (identifier, password) => {
-    const response = await api.post("/auth/login", {
-      identifier,
-      password,
+    const token = restoreSessionToken();
+    const controller = new AbortController();
+    window.addEventListener("supplylane:session-expired", clearSession);
+
+    if (token) {
+      api.get("/auth/me", {
+        headers: { Authorization: `Bearer ${token}` },
+        signal: controller.signal,
+      }).then(({ data }) => {
+        if (controller.signal.aborted || readSessionToken() !== token) return;
+        setToken(token);
+        setUser(data.user);
+        setLoading(false);
+      }).catch(() => {
+        if (controller.signal.aborted || readSessionToken() !== token) return;
+        writeSessionToken(null);
+        clearSession();
+      });
+    } else {
+      clearSession();
+    }
+
+    return () => {
+      controller.abort();
+      window.removeEventListener("supplylane:session-expired", clearSession);
+    };
+  }, []);
+
+  async function signIn(path, credentials) {
+    const { data } = await api.post(path, credentials);
+    const receivedToken = data.token;
+    const profile = await api.get("/auth/me", {
+      headers: { Authorization: `Bearer ${receivedToken}` },
     });
 
-
-    const receivedToken = response.data.token;
-
-    localStorage.setItem("token", receivedToken);
+    writeSessionToken(receivedToken);
     setToken(receivedToken);
-
-    // Fetch complete authenticated user profile
-    const userResponse = await api.get("/auth/me");
-
-    const loggedInUser = userResponse.data.user;
-
-
-    setUser(loggedInUser);
+    setUser(profile.data.user);
     setLoading(false);
+    return { ...data, user: profile.data.user };
+  }
 
-    return {
-      ...response.data,
-      user: loggedInUser,
-    };
-  };
+  const login = (identifier, password) => signIn("/auth/login", { identifier, password });
+  const googleLogin = credential => signIn("/auth/login/google", { credential });
 
-  // GOOGLE LOGIN
-  const googleLogin = async (credential) => {
-    const response = await api.post("/auth/login/google", {
-      credential,
-    });
-
-
-    const receivedToken = response.data.token;
-
-    // Save application JWT
-    localStorage.setItem("token", receivedToken);
-    setToken(receivedToken);
-
-    // Fetch complete authenticated profile
-    const userResponse = await api.get("/auth/me");
-
-    const loggedInUser = userResponse.data.user;
-
-
-    setUser(loggedInUser);
-    setLoading(false);
-
-    return {
-      ...response.data,
-      user: loggedInUser,
-    };
-  };
-
-  // LOGOUT
-  const logout = () => {
-    localStorage.removeItem("token");
-
+  function logout() {
+    writeSessionToken(null);
     setToken(null);
     setUser(null);
     setLoading(false);
-  };
-
-  // CHECK EXISTING LOGIN
-  useEffect(() => {
-    const onSessionExpired = () => { setToken(null); setUser(null); setLoading(false); };
-    window.addEventListener("supplylane:session-expired", onSessionExpired);
-    return () => window.removeEventListener("supplylane:session-expired", onSessionExpired);
-  }, []);
-
-  useEffect(() => {
-    if (localStorage.getItem("token")) {
-      fetchCurrentUser();
-    } else {
-      setLoading(false);
-    }
-  }, []);
+  }
 
   return (
     <AuthContext.Provider
@@ -127,4 +83,3 @@ export const AuthProvider = ({ children }) => {
     </AuthContext.Provider>
   );
 };
-

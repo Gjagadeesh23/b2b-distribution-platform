@@ -1,14 +1,31 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import api from "../services/api";
+import useDemoPayments from "../services/useDemoPayments";
 import PayLaterOrders from "../components/PayLaterOrders";
+import PaymentReminderDetails from "../components/PaymentReminderDetails";
+import PaymentReminderReply from "../components/PaymentReminderReply";
+import { useAuth } from "../context/authState";
 import { useSearchParams } from "react-router-dom";
 
+const PAYMENT_PREVIEW_LIMIT = 3;
+
 function Payments() {
+  const { guest } = useAuth();
+  const demoPayments = useDemoPayments();
   const [searchParams] = useSearchParams();
   const pendingRequest = useRef(0);
   const [account, setAccount] = useState(null);
   const [ledger, setLedger] = useState([]);
+  const [showAllTransactions, setShowAllTransactions] = useState(false);
   const [notifications, setNotifications] = useState([]);
+  const [showAllNotifications, setShowAllNotifications] = useState(false);
+  const [reminderNotice, setReminderNotice] = useState("");
+  const reminderId = searchParams.get("reminder");
+  const requestedAccountId = searchParams.get("account");
+  const selectedReminder = notifications.find(item => item.id === reminderId);
+  const orderedNotifications = selectedReminder
+    ? [selectedReminder, ...notifications.filter(item => item !== selectedReminder)]
+    : notifications;
 
   const [amount, setAmount] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("UPI");
@@ -102,7 +119,6 @@ function Payments() {
   // Fetch all credit accounts belonging to the logged-in shopkeeper.
   const fetchMyAccounts = useCallback(async () => {
     try {
-      setLoading(true);
       setError("");
 
       const response = await api.get("/payments/my-accounts");
@@ -112,8 +128,8 @@ function Payments() {
       setAccounts(accountList);
 
       if (accountList.length > 0) {
-        const requestedAccount = accountList.find(item => item.credit_account_id === searchParams.get("account"));
-        if (searchParams.get("account") && !requestedAccount) {
+        const requestedAccount = accountList.find(item => item.credit_account_id === requestedAccountId);
+        if (requestedAccountId && !requestedAccount) {
           setSelectedAccountId("");
           setAccount(null);
           setError("This credit account is unavailable for payment. Contact your distributor to review it.");
@@ -137,7 +153,7 @@ function Payments() {
 
       setLoading(false);
     }
-  }, [searchParams]);
+  }, [requestedAccountId]);
 
 
   // Initial account loading.
@@ -153,6 +169,9 @@ function Payments() {
     }
   }, [selectedAccountId, fetchPaymentData]);
 
+  useEffect(() => {
+    if (reminderId && !loading) document.getElementById("payment-reminders")?.scrollIntoView();
+  }, [reminderId, loading]);
 
 
   const filteredLedger = ledger.filter((entry) => {
@@ -379,9 +398,12 @@ function Payments() {
             <select
               id="creditAccount"
               value={selectedAccountId}
-              onChange={(event) =>
-                setSelectedAccountId(event.target.value)
-              }
+              onChange={(event) => {
+                setShowAllNotifications(false);
+                setShowAllTransactions(false);
+                setReminderNotice("");
+                setSelectedAccountId(event.target.value);
+              }}
             >
               {accounts.map((item) => (
                 <option
@@ -531,12 +553,12 @@ function Payments() {
 
       {/* RECORD PAYMENT */}
 
-      <div className="payment-section">
+      {demoPayments ? <div className="payment-section">
         <div className="section-header">
           <div>
-            <h2>Make a Payment</h2>
+            <h2>Record a demo payment</h2>
             <p>
-              Record a payment against your outstanding credit.
+              Simulate a payment against outstanding credit. No money is transferred.
             </p>
           </div>
         </div>
@@ -611,11 +633,11 @@ function Payments() {
             {submitting ? "Recording Payment..." : "Record Payment"}
           </button>
         </form>
-      </div>
+      </div> : <p className="payment-section">Online payment recording is unavailable. You can still review balances and payment history.</p>}
 
       {/* PAYMENT NOTIFICATIONS */}
 
-      <div className="payment-section">
+      <div className="payment-section" id="payment-reminders">
         <div className="section-header">
           <div>
             <h2>Payment Notifications</h2>
@@ -623,8 +645,20 @@ function Payments() {
               Payment reminders and requests from your distributor.
             </p>
           </div>
+          {notifications.length > PAYMENT_PREVIEW_LIMIT && (
+            <button
+              className="commerce-secondary"
+              type="button"
+              aria-controls="payment-notification-list"
+              aria-expanded={showAllNotifications}
+              onClick={() => setShowAllNotifications(previous => !previous)}
+            >
+              {showAllNotifications ? "Show less" : `View all (${notifications.length})`}
+            </button>
+          )}
         </div>
 
+        {reminderNotice && <p className="success-message" role="status">{reminderNotice}</p>}
         {notifications.length === 0 ? (
           <div className="empty-state">
             <h3>No payment notifications</h3>
@@ -633,8 +667,8 @@ function Payments() {
             </p>
           </div>
         ) : (
-          <div className="notification-list">
-            {notifications.map((notification, index) => (
+          <div className="notification-list" id="payment-notification-list">
+            {(showAllNotifications ? orderedNotifications : orderedNotifications.slice(0, PAYMENT_PREVIEW_LIMIT)).map((notification, index) => (
               <div
                 className="notification-card"
                 key={
@@ -645,21 +679,30 @@ function Payments() {
               >
                 <div>
                   <strong>
-                    {notification.title || "Payment Reminder"}
+                    {notification.title || notification.distributor_name || "Payment Reminder"}
                   </strong>
 
-                  <p>
+                  {notification.amount_due == null && <p>
                     {notification.message ||
                       notification.notes ||
                       "Payment notification"}
-                  </p>
+                  </p>}
+
+                  <PaymentReminderDetails reminder={notification} />
 
                   <small>
                     {formatDate(
-                      notification.created_at ||
+                      notification.sent_at || notification.created_at ||
                       notification.createdAt
                     )}
                   </small>
+                  {!guest && ["SENT", "AWAITING_RESPONSE"].includes(notification.status) && Number(notification.amount_due) > 0 && (
+                    <PaymentReminderReply reminder={notification} onReplied={async data => {
+                      setReminderNotice(data.message);
+                      await fetchPaymentData(selectedAccountId);
+                      window.dispatchEvent(new Event("supplylane:payment-reminder-updated"));
+                    }} />
+                  )}
                 </div>
 
                 <div>
@@ -687,9 +730,19 @@ function Payments() {
             </p>
           </div>
 
-          <strong>
-            {filteredLedger.length} Transactions
-          </strong>
+          {filteredLedger.length > PAYMENT_PREVIEW_LIMIT ? (
+            <button
+              className="commerce-secondary"
+              type="button"
+              aria-controls="payment-history-list"
+              aria-expanded={showAllTransactions}
+              onClick={() => setShowAllTransactions(previous => !previous)}
+            >
+              {showAllTransactions ? "Show less" : `View all (${filteredLedger.length})`}
+            </button>
+          ) : (
+            <strong>{filteredLedger.length} Transactions</strong>
+          )}
         </div>
 
         {/* FILTERS */}
@@ -755,9 +808,9 @@ function Payments() {
 
         ) : (
 
-          <div className="payment-history-list">
+          <div className="payment-history-list" id="payment-history-list">
 
-            {filteredLedger.map((entry) => (
+            {(showAllTransactions ? filteredLedger : filteredLedger.slice(0, PAYMENT_PREVIEW_LIMIT)).map((entry) => (
 
               <div
                 className="payment-history-row"

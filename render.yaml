@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: supplylane-staging-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health/ready
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: supplylane-staging-db
+          property: connectionString
+      - key: CORS_ORIGINS
+        sync: false
+  - type: web
+    name: supplylane-staging
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: VITE_API_URL
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+databases:
+  - name: supplylane-staging-db
+    plan: free
+    postgresMajorVersion: "18"
+    ipAllowList: []

@@ -88,11 +88,11 @@ const respondToPaymentNotification = async (req, res) => {
     const notification = notificationResult.rows[0];
 
     // 5. Prevent duplicate response
-    if (notification.status === "RESPONDED") {
+    if (!["SENT", "AWAITING_RESPONSE"].includes(notification.status)) {
       await client.query("ROLLBACK");
 
       return res.status(400).json({
-        message: "Payment notification has already been responded to"
+        message: "This payment reminder is not awaiting a response"
       });
     }
 

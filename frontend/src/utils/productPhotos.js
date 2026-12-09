@@ -10,10 +10,43 @@
   {name:"Moong Dal",category_name:"Dal & pulses",unit:"KG"},
   {name:"Masoor Dal",category_name:"Dal & pulses",unit:"KG"},
 ];
+
+export const productNamePresets = [
+  ...productPresets,
+  {name:"Besan Flour",category_name:"Flour & atta",unit:"KG"},
+  {name:"Urad Dal",category_name:"Dal & pulses",unit:"KG"},
+  {name:"Chana Dal",category_name:"Dal & pulses",unit:"KG"},
+  {name:"Mustard Oil",category_name:"Edible oils",unit:"BOTTLE"},
+  {name:"Groundnut Oil",category_name:"Edible oils",unit:"BOTTLE"},
+  {name:"Poha",category_name:"Rice & grains",unit:"KG"},
+  {name:"Semolina (Sooji)",category_name:"Flour & atta",unit:"KG"},
+  {name:"Iodized Salt",category_name:"Salt & seasonings",unit:"KG"},
+  {name:"Turmeric Powder",category_name:"Spices",unit:"PACKET"},
+  {name:"Red Chilli Powder",category_name:"Spices",unit:"PACKET"},
+  {name:"Cumin Seeds",category_name:"Spices",unit:"PACKET"},
+  {name:"Tea",category_name:"Beverages",unit:"PACKET"},
+  {name:"Biscuits",category_name:"Snacks",unit:"PACKET"},
+];
+const representativePhotos = [
+  { label: "Flour", file: "flour", keywords: /\b(flours?|maida|atta|besan|aata)\b/i },
+  { label: "Rice", file: "rice", keywords: /\b(rice|basmati|paddy)\b/i },
+  { label: "Sugar", file: "sugar", keywords: /\b(sugars?|cheeni)\b/i },
+  { label: "Dal and lentils", file: "lentils", keywords: /\b(dal|daal|dhal|lentils?|pulses?|toor|moong|masoor|urad|arhar)\b/i },
+  { label: "Cooking oil", file: "oil", keywords: /\b(oils?|ghee|vanaspati)\b/i },
+].map(photo => ({ ...photo, src: `/images/products/${photo.file}.jpg` }));
+
+export function suggestProductPhotos(product) {
+  const name = (product?.name || product?.product_name || "").trim();
+  if (!name) return [];
+  return representativePhotos.filter(photo => photo.keywords.test(name));
+}
+
+export function isRepresentativePhoto(source) {
+  return representativePhotos.some(photo => photo.src === source);
+}
+
 export function automaticProductPhoto(product) {
-  const name=String(product?.name||product?.product_name||'').toLowerCase();
-  const category=/\b(flour|maida|atta)\b/.test(name)?'flour':/\b(rice|basmati)\b/.test(name)?'rice':/\b(sugar)\b/.test(name)?'sugar':/\b(dal|lentils?|pulses?)\b/.test(name)?'lentils':/\b(oil|ghee)\b/.test(name)?'oil':null;
-  return category?`/images/products/${category}.jpg`:null;
+  return suggestProductPhotos(product)[0]?.src || null;
 }
 export async function prepareProductPhoto(file) {
   if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Choose a JPEG, PNG or WebP photo.');

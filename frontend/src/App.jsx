@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { Fragment, lazy, Suspense, useEffect } from "react";
 import PageBoundary from "./components/PageBoundary";
 import {
   BrowserRouter,
@@ -9,6 +9,7 @@ import {
 const Bills = lazy(() => import("./pages/Bills"));
 const Profile = lazy(() => import("./pages/Profile"));
 const Products = lazy(() => import("./pages/Products"));
+const GuestCatalog = lazy(() => import("./pages/GuestCatalog"));
 const Checkout = lazy(() => import("./pages/Checkout"));
 const Cart = lazy(() => import("./pages/Cart"));
 const Orders = lazy(() => import("./pages/Orders"));
@@ -23,11 +24,13 @@ const DealerOrders = lazy(() => import("./pages/DealerOrders"));
 const DealerDashboard = lazy(() => import("./pages/DealerDashboard"));
 const Deliveries = lazy(() => import("./pages/Deliveries"));
 const Payments = lazy(() => import("./pages/Payments"));
+const PaymentReminders = lazy(() => import("./pages/PaymentReminders"));
 const DistributorRestockRequests = lazy(() => import("./pages/DistributorRestockRequests"));
 const OrderDetails = lazy(() => import("./pages/OrderDetails"));
 const OrderSuccess = lazy(() => import("./pages/OrderSuccess"));
 const Register = lazy(() => import("./pages/Register"));
 import StoreShell from "./components/StoreShell";
+import GuestSession from "./guest/GuestSession";
 const RestockRequests = lazy(() => import("./pages/RestockRequests"));
 import "./commerce.css";
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
@@ -62,6 +65,11 @@ function ProtectedRoute({ children, allowedRoles }) {
   return children;
 }
 
+function GuestEntry() {
+  useEffect(() => { window.location.replace("/guest/"); }, []);
+  return <a href="/guest/">Explore as guest</a>;
+}
+
 function HomeRedirect() {
   const { user, loading } = useAuth();
 
@@ -70,7 +78,7 @@ function HomeRedirect() {
   }
 
   if (!user) {
-    return <Navigate to="/login" replace />;
+    return <GuestEntry />;
   }
 
   if (user.role === "ADMIN") return <Navigate to="/admin-dashboard" replace />;
@@ -84,11 +92,27 @@ function HomeRedirect() {
   return <Navigate to="/dashboard" replace />;
 }
 
-function App() {
+function CatalogRoute() {
+  const { user, loading } = useAuth();
+
+  if (loading) return <div className="loading-screen">Loading...</div>;
+  if (!user) return <GuestCatalog />;
+
   return (
-    <BrowserRouter>
+    <ProtectedRoute allowedRoles={["SHOPKEEPER"]}>
+      <Products />
+    </ProtectedRoute>
+  );
+}
+
+function App({ guest = false }) {
+  const Session = guest ? GuestSession : Fragment;
+  return (
+    <BrowserRouter basename={guest ? "/guest" : undefined}>
+      <Session>
       <StoreShell><PageBoundary><Suspense fallback={<div className="page" role="status"><div className="commerce-panel">Loading your workspace?</div></div>}><Routes>
         <Route path="/restock-requests" element={<ProtectedRoute allowedRoles={["SHOPKEEPER"]}><RestockRequests /></ProtectedRoute>} />
+        <Route path="/payment-reminders" element={<ProtectedRoute allowedRoles={["DEALER"]}><PaymentReminders /></ProtectedRoute>} />
         <Route path="/bills" element={<ProtectedRoute allowedRoles={["SHOPKEEPER"]}><Bills /></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
         {/* Home redirect */}
@@ -96,12 +120,12 @@ function App() {
 
         <Route path="/admin-dashboard" element={<ProtectedRoute allowedRoles={["ADMIN"]}><AdminDashboard /></ProtectedRoute>} />
         {/* Login */}
-        <Route path="/login" element={<Login />} />
+        <Route path="/login" element={guest ? <Navigate to="/" replace /> : <Login />} />
         
         {/* Registration */}
         <Route
           path="/register"
-          element={<Register />}
+          element={guest ? <Navigate to="/" replace /> : <Register />}
         />
 
         {/* Shopkeeper Dashboard */}
@@ -125,15 +149,7 @@ function App() {
         />
 
 
-        {/* Shopkeeper Product Catalog */}
-        <Route
-          path="/products"
-          element={
-            <ProtectedRoute allowedRoles={["SHOPKEEPER"]}>
-              <Products />
-            </ProtectedRoute>
-          }
-        />
+        <Route path="/products" element={<CatalogRoute />} />
 
         {/* Dealer Product Management */}
         <Route
@@ -254,6 +270,7 @@ function App() {
         />
 
       </Routes></Suspense></PageBoundary></StoreShell>
+      </Session>
     </BrowserRouter>
   );
 }

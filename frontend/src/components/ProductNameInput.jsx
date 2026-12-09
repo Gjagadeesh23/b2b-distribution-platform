@@ -1,14 +1,74 @@
-﻿import { useMemo, useState } from "react";
-import { productPresets } from "../utils/productPhotos";
+import { useMemo, useState } from "react";
+import { findProductNameSuggestions } from "../utils/productNameSuggestions";
 import ProductPhoto from "./ProductPhoto";
+
 export default function ProductNameInput({ value, onChange, onSelect, products, dealerProducts, disabled }) {
-  const [open,setOpen]=useState(false),[active,setActive]=useState(-1);
-  const suggestions=useMemo(()=>{
-    const query=value.trim().toLowerCase();if(!query)return [];
-    const available=products.filter(product=>!dealerProducts.some(item=>item.product_id===product.id&&(item.dealer_product_status??item.status)==='ACTIVE'));
-    const names=new Set(products.map(product=>(product.name||'').toLowerCase()));
-    return [...available.map(product=>({...product,source:'catalog'})),...productPresets.filter(item=>!names.has(item.name.toLowerCase())).map(item=>({...item,source:'suggestion'}))].filter(product=>`${product.name} ${product.brand||''}`.toLowerCase().includes(query)).slice(0,6);
-  },[value,products,dealerProducts]);
-  const choose=item=>{onSelect(item);setOpen(false);setActive(-1);};
-  return <div className="product-name-typeahead" onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))setOpen(false);}}><label htmlFor="new-product-name">Product name *</label><input id="new-product-name" name="name" value={value} onChange={event=>{onChange(event);setOpen(true);setActive(-1);}} onFocus={()=>setOpen(true)} required maxLength={255} placeholder="Type a product name…" disabled={disabled} role="combobox" aria-autocomplete="list" aria-expanded={open&&suggestions.length>0} aria-controls="product-name-suggestions" aria-activedescendant={open&&active>=0?`product-suggestion-${active}`:undefined} autoComplete="off" onKeyDown={event=>{if(event.key==='Escape'){setOpen(false);return;}if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();setOpen(true);setActive(index=>event.key==='ArrowDown'?Math.min(index+1,suggestions.length-1):Math.max(index-1,0));}if(event.key==='Enter'&&open&&active>=0&&suggestions[active]){event.preventDefault();choose(suggestions[active]);}}}/>{open&&suggestions.length>0&&<ul id="product-name-suggestions" role="listbox" aria-label="Suggested products">{suggestions.map((item,index)=><li id={`product-suggestion-${index}`} role="option" aria-selected={active===index} key={item.id||item.name} onMouseDown={event=>event.preventDefault()} onMouseEnter={()=>setActive(index)} onClick={()=>choose(item)}><ProductPhoto product={item}/><span><strong>{item.name}</strong><small>{item.source==='catalog'?`Use existing catalog product${item.brand?' · '+item.brand:''}`:'Suggested name · customize details below'}</small></span><span aria-hidden="true">↗</span></li>)}</ul>}<small className="product-name-hint">Choose an existing match, or keep typing to create your own product.</small></div>;
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const suggestions = useMemo(() => {
+    const matches = findProductNameSuggestions(value, products, dealerProducts);
+    return value.trim() ? [...matches, { name: value.trim(), source: "custom" }] : [];
+  }, [value, products, dealerProducts]);
+  const expanded = open && suggestions.length > 0;
+
+  function choose(item) {
+    onSelect(item);
+    setOpen(false);
+    setActive(-1);
+  }
+
+  function handleKey(event) {
+    if (event.key === "Escape" && expanded) {
+      event.preventDefault();
+      setOpen(false);
+      setActive(-1);
+    } else if (suggestions.length && ["ArrowDown", "ArrowUp"].includes(event.key)) {
+      event.preventDefault();
+      setOpen(true);
+      setActive(index => event.key === "ArrowDown"
+        ? Math.min(index + 1, suggestions.length - 1)
+        : index <= 0 ? suggestions.length - 1 : index - 1);
+    } else if (event.key === "Enter" && expanded && suggestions[active]) {
+      event.preventDefault();
+      choose(suggestions[active]);
+    }
+  }
+
+  return (
+    <div className="product-name-typeahead" onBlur={event => {
+      if (!event.currentTarget.contains(event.relatedTarget)) {
+        setOpen(false);
+        setActive(-1);
+      }
+    }}>
+      <label htmlFor="new-product-name">Product name *</label>
+      <input id="new-product-name" name="name" value={value} onChange={event => {
+        onChange(event);
+        setOpen(true);
+        setActive(-1);
+      }} onFocus={() => setOpen(true)} required maxLength={255} placeholder="Type a product name…"
+        disabled={disabled} role="combobox" aria-autocomplete="list" aria-expanded={expanded}
+        aria-describedby="product-name-hint"
+        aria-controls={expanded ? "product-name-suggestions" : undefined}
+        aria-activedescendant={expanded && suggestions[active] ? `product-suggestion-${active}` : undefined}
+        autoComplete="off" onKeyDown={handleKey} />
+      {expanded && (
+        <ul id="product-name-suggestions" role="listbox" aria-label="Suggested products">
+          {suggestions.map((item, index) => (
+            <li id={`product-suggestion-${index}`} role="option" aria-selected={active === index}
+              key={`${item.source}:${item.id || item.name}`} onMouseDown={event => event.preventDefault()}
+              onMouseEnter={() => setActive(index)} onClick={() => choose(item)}>
+              {item.source !== "custom" && <ProductPhoto product={item} />}
+              <span>
+                <strong>{item.source === "custom" ? `Use “${item.name}”` : item.name}</strong>
+                <small>{item.source === "catalog" ? [item.alreadyListed ? "Already in your catalog" : "Existing catalog product", item.brand].filter(Boolean).join(" · ")
+                  : item.source === "suggestion" ? `${item.category_name} · ${item.unit}` : "Enter your own product details"}</small>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <small id="product-name-hint" className="product-name-hint">Pick a suggestion or keep your own name.</small>
+    </div>
+  );
 }

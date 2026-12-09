@@ -216,8 +216,8 @@ function Checkout() {
                 />
                 <span className="payment-option-icon" aria-hidden="true">↗</span>
                 <div>
-                  <strong>UPI</strong>
-                  <p>Pay instantly using UPI.</p>
+                  <strong>UPI outside SupplyLane</strong>
+                  <p>Arrange payment directly with your distributor after delivery. They confirm receipt after the transfer settles.</p>
                 </div>
                 <span className="payment-option-check" aria-hidden="true">✓</span>
               </label>

@@ -1,4 +1,5 @@
 const pool = require("../config/db");
+const { isValidUUID } = require("../utils/validation");
 
 /*
 |--------------------------------------------------------------------------
@@ -180,10 +181,14 @@ const getLedger = async (req, res) => {
 | }
 |--------------------------------------------------------------------------
 */
-const recordPayment = async (req, res) => {
+const recordPayment = (req, res) => postCreditPayment(req, res);
+
+const confirmReminderPayment = (req, res) => postCreditPayment(req, res, req.params.responseId);
+
+const postCreditPayment = async (req, res, responseId) => {
   const { creditAccountId } = req.params;
 
-  const {
+  let {
     amount,
     payment_method,
     reference_type = "PAYMENT",
@@ -192,16 +197,23 @@ const recordPayment = async (req, res) => {
     created_by = null
   } = req.body;
 
+  const transferReference = typeof req.body.transaction_reference === "string" ? req.body.transaction_reference.trim() : "";
+  if (responseId) {
+    if (req.user?.role !== "DEALER") return res.status(403).json({ message: "Distributor access required." });
+    if (!isValidUUID(responseId) || !transferReference || transferReference.length > 100 || /^DEMO-/i.test(transferReference)) {
+      return res.status(400).json({ message: "Enter the UPI reference from the settled transfer." });
+    }
+  }
   const client = await pool.connect();
 
   try {
-    if (!amount || Number(amount) <= 0) {
+    if (!responseId && (!Number.isFinite(Number(amount)) || Number(amount) <= 0)) {
       return res.status(400).json({
         message: "Payment amount must be greater than zero"
       });
     }
 
-    if (!payment_method) {
+    if (!responseId && !payment_method) {
       return res.status(400).json({
         message: "payment_method is required"
       });
@@ -243,6 +255,43 @@ const recordPayment = async (req, res) => {
       return res.status(400).json({
         message: "Credit account is not active"
       });
+    }
+
+    if (responseId) {
+      const { rows: [proposal] } = await client.query(
+        `SELECT r.partial_amount FROM payment_notification_responses r
+         JOIN payment_notifications pn ON pn.id = r.payment_notification_id
+         JOIN credit_accounts ca ON ca.id = pn.credit_account_id
+         JOIN dealer_shopkeepers ds ON ds.id = ca.dealer_shopkeeper_id
+         JOIN dealers d ON d.id = ds.dealer_id
+         WHERE r.id = $1 AND ca.id = $2 AND d.owner_user_id = $3
+           AND d.verification_status = 'VERIFIED' AND r.response_type = 'PAY_PARTIAL'
+           AND r.requires_payment_confirmation AND pn.status = 'RESPONDED'`,
+        [responseId, creditAccountId, req.user.userId]
+      );
+      if (!proposal) {
+        await client.query("ROLLBACK");
+        return res.status(404).json({ message: "Partial payment proposal not found." });
+      }
+      await lockTransferReference(client, transferReference);
+      const { rows: duplicates } = await client.query(
+        `SELECT id FROM payments WHERE reference_type = 'REMINDER_RESPONSE'
+           AND (reference_id = $1 OR notes = $2) LIMIT 1`,
+        [responseId, transferReference]
+      );
+      const usedForOrder = (await client.query(
+        "SELECT id FROM order_payments WHERE transaction_reference = $1 LIMIT 1", [transferReference]
+      )).rowCount;
+      if (duplicates.length || usedForOrder) {
+        await client.query("ROLLBACK");
+        return res.status(409).json({ message: "This proposal or UPI reference has already been recorded." });
+      }
+      amount = proposal.partial_amount;
+      payment_method = "UPI";
+      reference_type = "REMINDER_RESPONSE";
+      reference_id = responseId;
+      notes = transferReference;
+      created_by = req.user.userId;
     }
 
     const previousBalance = Number(account.current_balance);
@@ -368,7 +417,7 @@ const recordPayment = async (req, res) => {
         paymentAmount,
         previousBalance,
         newBalance,
-        reference_type,
+        responseId ? "PAYMENT" : reference_type,
         paymentResult.rows[0].id,
         `Payment received through ${payment_method}`,
         created_by
@@ -700,8 +749,7 @@ const respondToPaymentNotification = async (req, res) => {
     const notification = notificationResult.rows[0];
 
     if (
-      notification.status === "RESPONDED" ||
-      notification.status === "CANCELLED"
+      !["SENT", "AWAITING_RESPONSE"].includes(notification.status)
     ) {
       await client.query("ROLLBACK");
 
@@ -1220,17 +1268,26 @@ const respondToPaymentNotification = async (req, res) => {
 |--------------------------------------------------------------------------
 */
 
-const recordOrderPayment = async (req, res) => {
+const recordOrderPayment = (req, res) => saveOrderPayment(req, res, false);
+const confirmExternalOrderPayment = (req, res) => saveOrderPayment(req, res, true);
+
+function lockTransferReference(client, reference) {
+  return client.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [reference]);
+}
+
+const saveOrderPayment = async (req, res, external) => {
 
   const { orderId } = req.params;
 
   const {
-    payment_method,
+    payment_method: requestedMethod,
     payment_amount: amount,
-    transaction_reference = null
+    transaction_reference: reference = null
   } = req.body;
 
   const userId = req.user?.userId;
+  const payment_method = external ? "UPI" : requestedMethod;
+  const transaction_reference = typeof reference === "string" ? reference.trim() || null : null;
 
   let client;
   let transactionStarted = false;
@@ -1249,6 +1306,13 @@ const recordOrderPayment = async (req, res) => {
       return res.status(400).json({
         message: "Order ID is required"
       });
+    }
+
+    if (external && req.user.role !== "DEALER") {
+      return res.status(403).json({ message: "Distributor access required" });
+    }
+    if (external && (!transaction_reference || transaction_reference.length > 100 || /^DEMO-/i.test(transaction_reference))) {
+      return res.status(400).json({ message: "Enter the UPI transaction reference from the settled transfer." });
     }
 
     // Validate payment method
@@ -1283,10 +1347,9 @@ const recordOrderPayment = async (req, res) => {
         o.payment_status,
         o.status
       FROM orders o
-      INNER JOIN shops s
-        ON s.id = o.shop_id
+      ${external ? "INNER JOIN dealers d ON d.id = o.dealer_id" : "INNER JOIN shops s ON s.id = o.shop_id"}
       WHERE o.id = $1
-        AND s.owner_user_id = $2
+        AND ${external ? "d.owner_user_id = $2 AND d.verification_status = 'VERIFIED'" : "s.owner_user_id = $2"}
       FOR UPDATE OF o
       `,
       [orderId, userId]
@@ -1308,6 +1371,12 @@ const recordOrderPayment = async (req, res) => {
       await client.query("ROLLBACK");
       transactionStarted = false;
       return res.status(409).json({ message: "Cancelled orders cannot be paid" });
+    }
+
+    if (external && !["DELIVERED", "COMPLETED"].includes(order.status)) {
+      await client.query("ROLLBACK");
+      transactionStarted = false;
+      return res.status(409).json({ message: "Confirm external payment after the shopkeeper receives the order." });
     }
 
     // Validate payment method
@@ -1334,12 +1403,15 @@ const recordOrderPayment = async (req, res) => {
 
     // Prevent transaction reference reuse
     if (transaction_reference) {
+      await lockTransferReference(client, transaction_reference);
 
       const existingTransaction = await client.query(
         `
         SELECT id
         FROM order_payments
         WHERE transaction_reference = $1
+        UNION ALL
+        SELECT id FROM payments WHERE reference_type = 'REMINDER_RESPONSE' AND notes = $1
         LIMIT 1
         `,
         [transaction_reference]
@@ -1415,7 +1487,7 @@ const recordOrderPayment = async (req, res) => {
     transactionStarted = false;
 
     return res.status(201).json({
-      message: "Order payment recorded successfully",
+      message: external ? "External UPI payment confirmed" : "Order payment recorded successfully",
 
       payment: paymentResult.rows[0],
 
@@ -1435,11 +1507,13 @@ const recordOrderPayment = async (req, res) => {
       transactionStarted = false;
     }
 
+    if (error.code === "23505" && error.constraint === "order_payments_transaction_reference_unique") {
+      return res.status(409).json({ message: "Transaction reference has already been used" });
+    }
     console.error("recordOrderPayment error:", error);
 
     return res.status(500).json({
-      message: "Failed to record order payment",
-      error: error.message
+      message: "Failed to record order payment"
     });
 
   } finally {
@@ -1894,10 +1968,12 @@ module.exports = {
   getCreditAccount,
   getLedger,
   recordPayment,
+  confirmReminderPayment,
   schedulePaymentNotification,
   getPaymentNotifications,
   respondToPaymentNotification,
   recordOrderPayment,
+  confirmExternalOrderPayment,
   getShopkeeperPaymentHistory,
   generatePaymentReceiptPdf,
   getPaymentDashboardMetrics,

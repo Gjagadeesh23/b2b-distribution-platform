@@ -4,10 +4,10 @@ const {
   getCreditAccount,
   getLedger,
   recordPayment,
-  schedulePaymentNotification,
-  getPaymentNotifications,
+  confirmReminderPayment,
   respondToPaymentNotification,
   recordOrderPayment,
+  confirmExternalOrderPayment,
   getShopkeeperPaymentHistory,
   generatePaymentReceiptPdf,
   getPaymentDashboardMetrics,
@@ -17,14 +17,22 @@ const {
 
 const authenticate = require("../middleware/authMiddleware");
 const authorizeRoles = require("../middleware/roleMiddleware");
+const { demoPaymentsEnabled, requireDemoPayments, guardPaymentResponse } = require("../middleware/demoPayments");
 
 const router = express.Router();
+const reminders = require("../controllers/paymentReminderController");
 const { creditOwnership } = require("../middleware/resourceOwnership");
 router.param("creditAccountId", creditOwnership);
 router.param("notificationId", creditOwnership);
 
 // All payment routes require authentication.
 router.use(authenticate);
+router.get("/reminders/accounts", authorizeRoles("DEALER"), reminders.dealerAccounts);
+router.post("/reminders/:notificationId/reply", authorizeRoles("SHOPKEEPER"), reminders.reply);
+router.post("/account/:creditAccountId/reminders/:responseId/confirm-payment", authorizeRoles("DEALER"), confirmReminderPayment);
+router.get("/capabilities", authorizeRoles("SHOPKEEPER"), (req, res) => {
+  res.json({ demo_payments_enabled: demoPaymentsEnabled() });
+});
 const { getMyBills } = require('../controllers/billsController');
 router.get('/bills', authorizeRoles('SHOPKEEPER'), getMyBills);
 
@@ -63,6 +71,7 @@ router.get(
 router.post(
   "/account/:creditAccountId",
   authorizeRoles("SHOPKEEPER"),
+  requireDemoPayments,
   recordPayment
 );
 
@@ -76,14 +85,14 @@ router.post(
 router.post(
   "/account/:creditAccountId/notifications",
   authorizeRoles("DEALER"),
-  schedulePaymentNotification
+  reminders.schedule
 );
 
 // Retrieve payment reminders.
 router.get(
   "/account/:creditAccountId/notifications",
   authorizeRoles("SHOPKEEPER", "DEALER"),
-  getPaymentNotifications
+  reminders.list
 );
 
 /*
@@ -96,6 +105,7 @@ router.get(
 router.post(
   "/notifications/:notificationId/respond",
   authorizeRoles("SHOPKEEPER"),
+  guardPaymentResponse,
   respondToPaymentNotification
 );
 
@@ -116,7 +126,14 @@ router.get(
 router.post(
   "/orders/:orderId",
   authorizeRoles("SHOPKEEPER"),
+  requireDemoPayments,
   recordOrderPayment
+);
+
+router.post(
+  "/orders/:orderId/confirm-external",
+  authorizeRoles("DEALER"),
+  confirmExternalOrderPayment
 );
 /*
 |--------------------------------------------------------------------------

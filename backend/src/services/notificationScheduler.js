@@ -1,30 +1,34 @@
 const cron = require("node-cron");
 const pool = require("../config/db");
 
+function deliverDueReminders(db) {
+    return db.query(`
+        UPDATE payment_notifications pn
+        SET status = CASE WHEN ca.status = 'ACTIVE' AND ca.current_balance > 0 THEN 'SENT' ELSE 'CANCELLED' END,
+            sent_at = CASE WHEN ca.status = 'ACTIVE' AND ca.current_balance > 0 THEN NOW() END,
+            updated_at = NOW()
+        FROM credit_accounts ca
+        WHERE pn.credit_account_id = ca.id AND pn.status = 'SCHEDULED' AND pn.scheduled_at <= NOW()
+        RETURNING pn.id
+    `);
+}
+
 const startNotificationScheduler = () => {
 
     // Run every minute
     cron.schedule("* * * * *", async () => {
 
-        const client = await pool.connect();
+        let client;
 
         try {
-            const result = await client.query(`
-                UPDATE payment_notifications
-                SET
-                    status = 'SENT',
-                    sent_at = NOW(),
-                    updated_at = NOW()
-                WHERE status = 'SCHEDULED'
-                  AND scheduled_at <= NOW()
-                RETURNING id, credit_account_id, scheduled_at, sent_at, status
-            `);
+            client = await pool.connect();
+            const result = await deliverDueReminders(client);
 
             await require('../controllers/receiptWorkflowController').queueReceiptReminders(client);
             if (result.rows.length > 0) {
                 console.log(
-                    "Payment notifications sent:",
-                    result.rows
+                    "Scheduled payment reminders processed:",
+                    result.rowCount
                 );
             }
 
@@ -36,7 +40,7 @@ const startNotificationScheduler = () => {
             );
 
         } finally {
-            client.release();
+            client?.release();
         }
     });
 
@@ -44,3 +48,4 @@ const startNotificationScheduler = () => {
 };
 
 module.exports = startNotificationScheduler;
+module.exports.deliverDueReminders = deliverDueReminders;

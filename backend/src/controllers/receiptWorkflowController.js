@@ -210,9 +210,23 @@ async function updateIssue(req, res) {
 
 async function getNotifications(req, res) {
   try {
-    const result = await pool.query('SELECT id,order_id,title,message,read_at,created_at FROM user_notifications WHERE user_id=$1 ORDER BY (read_at IS NULL) DESC,created_at DESC,id LIMIT 100', [req.user.userId]);
-    const count = await pool.query('SELECT COUNT(*)::int AS count FROM user_notifications WHERE user_id=$1 AND read_at IS NULL', [req.user.userId]);
-    return res.json({ notifications: result.rows, unread_count: count.rows[0].count });
+    const { rows } = await pool.query(`
+      WITH inbox AS (
+        SELECT id, order_id, NULL::uuid AS credit_account_id, title, message, read_at, created_at
+        FROM user_notifications WHERE user_id = $1
+        UNION ALL
+        SELECT pn.id, NULL::uuid, ca.id, 'Payment reminder',
+          d.business_name || ' · ₹' || ca.current_balance || ' outstanding',
+          NULL::timestamptz, pn.sent_at
+        FROM payment_notifications pn JOIN credit_accounts ca ON ca.id = pn.credit_account_id
+        JOIN dealer_shopkeepers ds ON ds.id = ca.dealer_shopkeeper_id
+        JOIN shops s ON s.id = ds.shop_id JOIN dealers d ON d.id = ds.dealer_id
+        WHERE s.owner_user_id = $1 AND pn.status IN ('SENT','AWAITING_RESPONSE')
+          AND ca.status = 'ACTIVE' AND ca.current_balance > 0
+      )
+      SELECT *, COUNT(*) FILTER (WHERE read_at IS NULL) OVER ()::int AS unread_count
+      FROM inbox ORDER BY (read_at IS NULL) DESC, created_at DESC, id LIMIT 100`, [req.user.userId]);
+    return res.json({ notifications: rows, unread_count: rows[0]?.unread_count || 0 });
   } catch {
     return res.status(500).json({ message: 'Unable to load notifications' });
   }

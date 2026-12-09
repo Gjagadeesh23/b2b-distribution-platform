@@ -444,6 +444,7 @@ CREATE TABLE public.payment_notification_responses (
     response_type character varying(30) NOT NULL,
     partial_amount numeric(14,2),
     promised_date date,
+    requires_payment_confirmation boolean DEFAULT false NOT NULL,
     responded_at timestamp with time zone DEFAULT now() NOT NULL,
     created_by uuid,
     CONSTRAINT payment_notification_partial_amount_check CHECK (((partial_amount IS NULL) OR (partial_amount > (0)::numeric))),

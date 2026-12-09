@@ -1,11 +1,11 @@
 # First staging deployment: Render
 
-Use one Render workspace for the React static site, Express web service, and PostgreSQL database. This is a recommendation and preparation guide, not a completed deployment. No cloud services, paid resources, or accounts have been created.
+The repository includes a [Render Blueprint](../render.yaml) for the React static site, Express API and PostgreSQL 18 database. It requests free staging plans and keeps database access private by default. Confirm the deployment workspace and plan in Render before applying it.
 
 ## Before deployment
 
-- Put the project in a private Git repository. Commit source and lockfiles; exclude `.env`, logs, `node_modules`, backups and customer data. The workspace was not a Git repository at the initial audit.
-- Keep staging separate from customer operations. Payments are still simulated, OTP transport is not verified, and the broader security review remains open.
+- Use the current Git repository. Commit source and lockfiles and exclude `.env`, logs, `node_modules`, backups and customer data.
+- Keep staging separate from customer operations. Production mode disables simulated payment recording. For external UPI orders, the verified distributor can confirm the settled transfer after delivery. Automated online payments require a provider.
 - Choose your service/database plans in Render before creating resources. Free PostgreSQL expires after 30 days; free web services are for evaluation rather than production. Check current plan terms in [Render's free-service documentation](https://render.com/docs/free).
 - Use synthetic staging accounts and products. The schema contains no seed data. Never publish the local database's customer records by default.
 
@@ -13,13 +13,13 @@ Use one Render workspace for the React static site, Express web service, and Pos
 
 Create a PostgreSQL database in the same Render region as the backend. Use its internal database URL for the backend's `DATABASE_URL` secret. Do not paste credentials into source files or chat.
 
-Import `backend/database/schema.sql` once into a new, empty staging database with PostgreSQL 18 tooling. The snapshot declares `public` objects; never import it over an existing database. Confirm the restore succeeds, then create staging-only accounts and catalog records using a reviewed seed/setup process. No public admin-creation endpoint exists.
+Import `backend/database/schema.sql` once into a new, empty staging database with PostgreSQL 18 tooling and `psql -X -v ON_ERROR_STOP=1`. Use a trusted host with private database connectivity or temporarily allow only the operator's IP for the import and remove it afterward. Confirm the restore succeeds, then create staging-only accounts and catalog records. Admin provisioning requires a trusted operator.
 
 Use the database URL and TLS settings documented by your host. Do not disable certificate verification to make a connection work. Set backup and retention settings before storing operational data.
 
 ## 2. Express web service
 
-Connect the private repository and configure:
+Connect the Git repository and configure:
 
 | Setting | Value |
 | --- | --- |
@@ -41,7 +41,7 @@ Set environment variables in the host's secret settings:
 
 Render supplies the port. The app reads `PORT`. `DATABASE_URL` takes precedence over the local `DB_*` settings.
 
-`/health/live` checks that Express is running. `/health/ready` also checks PostgreSQL and returns 503 if the database is unavailable. A ready database connection does not prove that all schema objects or business flows are configured.
+`/health/live` checks that Express is running. `/health/ready` checks database connectivity and the required catalog, inventory receipt and delivery schema markers. Monitor the readiness endpoint and alert on sustained failures. Review API and database logs when readiness fails.
 
 ## 3. React static site
 
@@ -63,12 +63,12 @@ Frontend environment variables are public. Never put database passwords, JWT sec
 
 1. Verify `/health/live` and `/health/ready` over HTTPS.
 2. Sign in as each staging role and verify role redirects and sign-out.
-3. Complete a synthetic cart → order → dealer confirmation → assignment → demo payment → OTP → delivered → invoice workflow.
-4. Test restock approval/rejection/cancellation, incoming-stock receipt, credit payments and receipt downloads.
+3. Run a synthetic checkout, distributor order confirmation, warehouse dispatch, shopkeeper receipt confirmation, distributor confirmation using a test UPI reference, and invoice download.
+4. Test restock approval/rejection/cancellation, incoming-stock receipt, and credit ledger and receipt viewing.
 5. Refresh nested frontend routes and check mobile layouts, keyboard focus and error messages.
 6. Confirm no real money is processed and no customer data was imported.
 
-Do not label the staging site production-ready until live payment verification, OTP transport, configured OAuth, remaining API security review, backups and concurrent-load checks are complete. CORS controls browser access; it does not replace authentication or authorization.
+Before opening to customers, configure scheduled encrypted PostgreSQL backups, choose off-host retention, and rehearse restoration into a separate database using PostgreSQL 18 tools. Run a new staging order after restoring and check existing orders, inventory, receipts and payment history. Keep backup credentials and dumps outside Git. Complete the role-permission and load reviews and verify any optional OAuth or online payment provider used at launch.
 
 ## References
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useAuth } from "../context/authState";
 import { GoogleLogin } from "@react-oauth/google";
 
@@ -10,6 +10,8 @@ return ( <svg viewBox="0 0 48 48" aria-hidden="true"> <path fill="#EA4335" d="M2
 
 function Login() {
 const navigate = useNavigate();
+const { state } = useLocation();
+const shopkeeperDestination = state?.fromGuestCatalog ? "/products" : "/dashboard";
 const { login, googleLogin } = useAuth();
 
 const [identifier, setIdentifier] = useState("");
@@ -34,7 +36,7 @@ try {
   const loggedInUser = response.user;
 
   if (loggedInUser?.role === "SHOPKEEPER") {
-    navigate("/dashboard");
+    navigate(shopkeeperDestination);
   } else if (loggedInUser?.role === "ADMIN") {
     navigate("/admin-dashboard");
   } else if (loggedInUser?.role === "DEALER") {
@@ -72,7 +74,7 @@ const handleGoogleSuccess = async (credentialResponse) => {
     const loggedInUser = response.user;
 
     if (loggedInUser?.role === "SHOPKEEPER") {
-      navigate("/dashboard");
+      navigate(shopkeeperDestination);
     } else if (loggedInUser?.role === "ADMIN") {
     navigate("/admin-dashboard");
   } else if (loggedInUser?.role === "DEALER") {
@@ -274,6 +276,7 @@ return ( <main className="auth-page"> <div className="auth-glow auth-glow-one" /
         <Link to="/register" className="auth-register-button">
           Create Account <span>→</span>
         </Link>
+        <a href="/guest/" className="auth-register-button">Explore as guest</a>
       </div>
 
       <div className="auth-security-note">

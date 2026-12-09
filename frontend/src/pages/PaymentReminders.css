@@ -1,0 +1,108 @@
+.reminder-workspace .reminder-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: clamp(1.25rem, 3.5vw, 2.75rem);
+  margin-bottom: 1.5rem;
+  border-radius: 22px;
+  background: linear-gradient(110deg, #4725a8, #3730a3 52%, #1745b7);
+  color: #fff;
+}
+
+.reminder-workspace .reminder-hero h1 {
+  margin: 0 0 0.4rem;
+  color: #fff;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+}
+.reminder-hero p { margin: 0; color: #e7eaff; }
+
+.reminder-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.25fr);
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.reminder-workspace .reminder-panel {
+  min-width: 0;
+  padding: clamp(1rem, 2.4vw, 1.65rem);
+  border: 1px solid #dce3f5;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 8px 24px #27347b0a;
+}
+
+.reminder-workspace .reminder-schedule {
+  display: grid;
+  gap: 0.8rem;
+  max-width: none;
+  border-top: 4px solid #6244ea;
+}
+.reminder-panel h2 { margin: 0; font-size: 1.25rem; }
+.reminder-schedule h2 { margin-bottom: 0.35rem; }
+.reminder-workspace .reminder-schedule select,
+.reminder-workspace .reminder-schedule input {
+  min-width: 0;
+  width: 100%;
+  border-color: #c5baf7;
+  background: #f7f4ff;
+}
+.reminder-schedule button { justify-self: start; margin-top: 0.35rem; }
+
+.reminder-balance {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.3rem 0;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  background: #e8efff;
+  color: #203d92;
+}
+.reminder-balance span { font-size: 0.875rem; }
+.reminder-balance strong { font-size: 1.45rem; font-variant-numeric: tabular-nums; }
+
+.reminder-history-heading, .reminder-card-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+.reminder-history-heading { margin-bottom: 1rem; }
+.reminder-list { display: grid; gap: 0.75rem; }
+
+.reminder-card {
+  --reminder-accent: #8b97ad;
+  --reminder-tint: #f1f4f8;
+  --reminder-ink: #34435a;
+  border: 1px solid #e0e6f2;
+  border-inline-start: 4px solid var(--reminder-accent);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  background: #fcfdff;
+}
+.reminder-card[data-status="SCHEDULED"] { --reminder-accent: #7551e7; --reminder-tint: #eee7ff; --reminder-ink: #5126a8; }
+.reminder-card[data-status="SENT"], .reminder-card[data-status="AWAITING_RESPONSE"] { --reminder-accent: #2680de; --reminder-tint: #e3f0ff; --reminder-ink: #174c95; }
+.reminder-card[data-status="PARTIAL"] { --reminder-accent: #e49314; --reminder-tint: #fff0c5; --reminder-ink: #784103; }
+.reminder-card[data-status="RESPONDED"], .reminder-card[data-status="PAID"] { --reminder-accent: #159877; --reminder-tint: #dcf7ed; --reminder-ink: #075e49; }
+.reminder-card-heading time { font-weight: 750; }
+.reminder-status {
+  background: var(--reminder-tint);
+  color: var(--reminder-ink);
+  border-radius: 999px;
+  padding: 0.28rem 0.7rem;
+  font-size: 0.77rem;
+  font-weight: 750;
+}
+.reminder-card p { margin: 0.6rem 0 0; }
+.reminder-confirm { margin-top: 0.65rem; }
+.reminder-confirm summary { cursor: pointer; color: #4628a2; font-weight: 700; }
+.reminder-confirm .payment-form { margin-top: 0.65rem; }
+.reminder-confirm .reminder-confirm-check { display: flex; align-items: center; gap: 0.5rem; }
+.reminder-confirm .reminder-confirm-check input { width: auto; }
+
+@media (max-width: 780px) {
+  .reminder-layout { grid-template-columns: minmax(0, 1fr); }
+}

@@ -26,21 +26,27 @@ The catalog and dashboard show sample data.
 
 1. Install dependencies with `npm ci` in both `backend` and `frontend`.
 2. Copy each `.env.example` to `.env` and set local values. Preserve any existing `.env`.
-3. Create the PostgreSQL database, then restore the schema using `psql -U postgres -d b2b_distribution -f backend/database/schema.sql`. This schema-only snapshot requires PostgreSQL 18 tooling. It contains no customer data. Development seed data and incremental migrations still need to be added. Do not restore over an existing database.
+3. Create an empty PostgreSQL database, then restore the schema using `psql -X -v ON_ERROR_STOP=1 -U postgres -d b2b_distribution -f backend/database/schema.sql`. The schema-only snapshot requires PostgreSQL 18 tooling and includes the migrations. Incremental SQL files for older installations are in `backend/database/migrations`.
 4. Run `npm run dev` in `backend`, then in `frontend`. The API defaults to port 5000; use the frontend URL printed by Vite.
 5. Use `npm run build` and `npm run lint` in `frontend` for verification.
 
 Never commit credentials or use real payment details during development.
 
+Open the frontend as a guest to explore sample data and try checkout without a backend account. On a disposable local database, set `ENABLE_DEMO_PAYMENTS=true` in the backend environment to test simulated payment recording. Production mode disables simulated payment recording.
+
+For an external UPI order, the shopkeeper confirms delivery and pays the distributor directly. The verified distributor opens the delivered order, checks the settled transfer, and records its UPI reference. The app records confirmation and clears the bill without initiating a transfer.
+
+Distributors can schedule a credit balance reminder in **Payment reminders**. Shopkeepers open it from **Notifications** and can reply **Pay tomorrow** or propose a **Partial payment**. The distributor records the partial payment after verifying the settled UPI transfer. Apply migration `004_partial_payment_proposals.sql` to upgrade an existing database.
+
 ## Completion checklist
 
 Initial source review and frontend checks, November 12, 2026. These findings are not a complete security audit.
 
-- [ ] Add incremental migrations and development seed data for each role. The initial schema snapshot is in `backend/database/schema.sql`.
+- [ ] Add database seed data for signed-in testing. The guest workspace has independent sample data for each role.
 - [ ] Verify registration, login, dealer approval, and expired sessions in the browser. Admin routing is connected and delivery-helper login redirects now match the configured route.
 - [ ] Verify catalog, cart, checkout, dealer acceptance, inventory changes, delivery assignment, and proof of delivery as one complete flow.
 - [ ] Complete the access audit across all API modules. Payment account routes now check ownership; order details and legacy delivery routes now require authentication and ownership.
-- [ ] Define payment policy and integrate a provider with verified server callbacks if online payment processing is required. The inspected order-payment handler marks orders paid from a shopkeeper request; this does not verify transfer of funds.
+- [ ] Integrate an online payment provider with verified server callbacks. Simulated payment recording is opt-in for development and disabled in production.
 - [ ] Verify credit balances, ledger consistency, reminders, receipts, cancellation, and stock restoration, including concurrent requests.
 - [x] Fix frontend lint failures: current lint passes with no errors or warnings.
 - [ ] Extend backend tests to cover transactions and complete end-to-end workflows. Run `npm test` in `backend` for the initial ownership and unauthenticated-route regression tests.
@@ -53,8 +59,7 @@ Initial source review and frontend checks, November 12, 2026. These findings are
 - Frontend lint: passes with no errors or warnings after cleanup.
 - PostgreSQL connection and order/account ownership query execution: verified against the local database.
 - Backend regression tests: 4 passed, including cancelled-payment rollback and anonymous access rejection for eight endpoint/method combinations.
-- Database schema snapshot: exported successfully; clean-database restore has not yet been tested.
-- Database-backed business transactions and deployment: not yet verified.
+- Local PostgreSQL 18 checks passed on December 7, 2026, including a clean schema restore, 56 automated backend checks, a signed-in HTTP order flow, competing checkout and payment requests, and a backup restore. The distributor payment form passed a mobile Chrome check. Staging deployment remains pending.
 
 The workspace backend controller is `backend/src/controllers/paymentController.js`. A separate copy in Downloads is not used by this backend.
 

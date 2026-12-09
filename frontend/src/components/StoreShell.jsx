@@ -5,7 +5,7 @@ import Notifications from "./Notifications";
 
 const linksByRole = {
   SHOPKEEPER: [["/products", "Shop"], ["/orders", "My orders"], ["/bills", "Bills & dues"], ["/payments", "Payments & credit"], ["/restock-requests", "Restock requests"], ["/dashboard", "Overview"]],
-  DEALER: [["/dealer-dashboard", "Overview"], ["/dealer-products", "Products"], ["/inventory", "Inventory"], ["/dealer-orders", "Orders"], ["/deliveries", "Deliveries"], ["/distributor-restock-requests", "Restock requests"]],
+  DEALER: [["/dealer-dashboard", "Overview"], ["/dealer-products", "Products"], ["/inventory", "Inventory"], ["/dealer-orders", "Orders"], ["/deliveries", "Deliveries"], ["/distributor-restock-requests", "Restock requests"], ["/payment-reminders", "Payment reminders"]],
   DELIVERY_HELPER: [["/delivery-helper-dashboard", "My deliveries"]],
   ADMIN: [["/admin-dashboard", "Dealer approvals"]],
 };
@@ -18,7 +18,7 @@ const homeByRole = {
 };
 
 export default function StoreShell({ children }) {
-  const { user, logout } = useAuth();
+  const { user, logout, guest } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   useEffect(() => {
@@ -40,7 +40,7 @@ export default function StoreShell({ children }) {
     <header className="store-header">
       <NavLink className="store-brand" to={home} onClick={scrollHome} aria-label="SupplyLane home"><span className="store-logo">S</span><span>Supply<span>Lane</span><small>YOUR BUSINESS, WELL STOCKED</small></span></NavLink>
       {["SHOPKEEPER", "DEALER"].includes(user.role) && <Notifications key={user.id}/>}
-      <div className="store-account"><NavLink className="store-profile-link" to="/profile" aria-label="Open my profile" title="My profile"><span><small>Welcome back</small>{user.name || user.email?.split("@")[0] || user.role.replaceAll("_", " ")}</span></NavLink><button onClick={() => { logout(); navigate("/login"); }}>Sign out</button></div>
+      <div className="store-account"><NavLink className="store-profile-link" to="/profile" aria-label="Open my profile" title="My profile"><span><small>{guest ? "Sample account" : "Welcome back"}</small>{user.name || user.email?.split("@")[0] || user.role.replaceAll("_", " ")}</span></NavLink>{!guest && <button onClick={() => { logout(); navigate("/login"); }}>Sign out</button>}</div>
       {user.role === "SHOPKEEPER" && <NavLink className="store-cart" to="/cart">Cart <span aria-hidden="true">↗</span></NavLink>}
     </header>
     <nav className="store-nav" aria-label="Main navigation">{links.map(([path,label]) => <NavLink key={path} to={path}>{label}</NavLink>)}</nav>

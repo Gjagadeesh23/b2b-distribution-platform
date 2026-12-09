@@ -67,8 +67,6 @@
 .store-app .dealer-products-page .dealer-photo-actions>.product-upload-button { padding:6px 9px; min-height:30px; font-size:10px; }
 .store-app .dealer-products-page .dealer-photo-actions>button { padding:6px; background:none; border:0; color:#7c88a1; font-size:9px; cursor:pointer; }
 .store-app .dealer-products-page .dealer-photo-form-row { grid-column:1 / -1; order:1; }
-.store-app .dealer-products-page .dealer-photo-form-row .product-photo-picker label { display:inline-flex; margin:0; }
-.store-app .dealer-products-page .dealer-photo-form-row .product-photo-picker input[type=file] { min-height:0; padding:0; }
 .store-app .dealer-products-page .add-product-form-section button[type=submit] { order:2; }
 
 .product-sales-open {

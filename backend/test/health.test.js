@@ -10,8 +10,14 @@ test("deployment health checks distinguish process health from database readines
   const originalQuery = pool.query;
   try {
     assert.equal((await fetch(`${base}/health/live`)).status, 200);
-    pool.query = async sql => { assert.equal(sql, "SELECT 1"); return { rows: [] }; };
+    pool.query = async sql => {
+      assert.match(sql, /to_regclass\('public\.delivery_receipts'\)/);
+      assert.match(sql, /column_name = 'image_url'/);
+      return { rows: [{ ready: true }] };
+    };
     assert.equal((await fetch(`${base}/health/ready`)).status, 200);
+    pool.query = async () => ({ rows: [{ ready: false }] });
+    assert.equal((await fetch(`${base}/health/ready`)).status, 503);
     pool.query = async () => { throw Error("Synthetic database outage"); };
     const unavailable = await fetch(`${base}/health/ready`);
     assert.equal(unavailable.status, 503);

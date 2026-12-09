@@ -1,5 +1,6 @@
 ﻿const validateProductImage = value => {
   if (value == null || value === '') return null;
+  if (catalogPhotos.has(value)) return value;
   if (typeof value !== 'string' || value.length > 700000) throw Object.assign(Error('Use a product photo smaller than 500 KB'),{status:400});
   const match=/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(value);
   if(!match || match[2].length%4!==0)throw Object.assign(Error('Upload a JPEG, PNG or WebP product photo'),{status:400});
@@ -10,4 +11,7 @@
   if(!valid||bytes.length<20||bytes.length>512000)throw Object.assign(Error('Use a valid JPEG, PNG or WebP photo up to 500 KB'),{status:400});
   return value;
 };
+const catalogPhotos = new Set(["flour", "rice", "sugar", "lentils", "oil"]
+  .map(name => `/images/products/${name}.jpg`));
+
 module.exports={validateProductImage};

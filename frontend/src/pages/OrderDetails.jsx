@@ -7,7 +7,7 @@ import "./OrderDetails.css";
 import { useAuth } from "../context/authState";
 function OrderDetails() {
     const navigate = useNavigate();
-    const { user } = useAuth();
+    const { user, guest } = useAuth();
     const { orderId } = useParams();
     const [order, setOrder] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -17,6 +17,9 @@ function OrderDetails() {
     const [confirming, setConfirming] = useState(false);
     const [actionMessage, setActionMessage] = useState("");
     const [actionError, setActionError] = useState("");
+    const [paymentReference, setPaymentReference] = useState("");
+    const [paymentConfirmed, setPaymentConfirmed] = useState(false);
+    const [recordingPayment, setRecordingPayment] = useState(false);
 
     const fetchOrder = useCallback(async () => {
       try {
@@ -50,6 +53,28 @@ function OrderDetails() {
         fetchOrder();
       }
     }, [orderId, fetchOrder]);
+
+    async function confirmExternalPayment(event) {
+      event.preventDefault();
+      if (recordingPayment || !paymentConfirmed) return;
+      setRecordingPayment(true);
+      setActionError("");
+      setActionMessage("");
+      try {
+        const { data } = await api.post(`/payments/orders/${orderId}/confirm-external`, {
+          payment_amount: totalAmount,
+          transaction_reference: paymentReference.trim(),
+        });
+        setOrder(current => ({ ...current, payment_status: data.order.payment_status }));
+        setActionMessage(data.message);
+        setPaymentReference("");
+        setPaymentConfirmed(false);
+      } catch (err) {
+        setActionError(err.response?.data?.message || "Unable to confirm payment.");
+      } finally {
+        setRecordingPayment(false);
+      }
+    }
 
     const formatDate = (date) => {
       if (!date) {
@@ -444,7 +469,24 @@ function OrderDetails() {
         {user?.role === "SHOPKEEPER" && paymentStatus === "CREDIT_DECLINED" && status === "PLACED" && <button className="commerce-primary" disabled={confirming} onClick={() => changeCreditChoice("pay-now")}>Switch to Pay now</button>}
         {user?.role === "SHOPKEEPER" && <button className="commerce-secondary" onClick={() => navigate("/payments")}>Open payment management</button>}
       </section>}
-      {user?.role === "SHOPKEEPER" && paymentMethod === "UPI" && paymentStatus !== "PAID" && status !== "CANCELLED" && <button className="commerce-primary" onClick={() => navigate("/orders")}>Review Pay now payment</button>}
+      {paymentMethod === "UPI" && paymentStatus !== "PAID" && status !== "CANCELLED" && (
+        user?.role === "DEALER" && !guest && ["DELIVERED", "COMPLETED"].includes(status) ? (
+          <section className="commerce-panel credit-order-info">
+            <h3>Confirm external UPI payment</h3>
+            <p>Check that {formatAmount(totalAmount)} has settled in your account before confirming this order.</p>
+            <form className="payment-form" onSubmit={confirmExternalPayment}>
+              <label htmlFor="external-upi-reference">UPI transaction reference</label>
+              <input id="external-upi-reference" maxLength={100} value={paymentReference} onChange={event => setPaymentReference(event.target.value)} required />
+              <label><input type="checkbox" checked={paymentConfirmed} onChange={event => setPaymentConfirmed(event.target.checked)} required /> I verified the settled transfer.</label>
+              <button className="commerce-primary" disabled={recordingPayment || !paymentConfirmed}>
+                {recordingPayment ? "Confirming…" : "Confirm payment received"}
+              </button>
+            </form>
+          </section>
+        ) : user?.role === "SHOPKEEPER" && (
+          <p className="commerce-panel credit-order-info">Arrange the UPI transfer with your distributor. They’ll update this order after confirming receipt.</p>
+        )
+      )}
 
       <DeliveryReceipt order={order} role={user?.role} onUpdated={fetchOrder}/>
       {actionMessage && (
